@@ -1,22 +1,65 @@
 html {
-  font-size: 14px;
+    font-size: 14px;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+    html {
+        font-size: 16px;
+    }
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
 html {
-  position: relative;
-  min-height: 100%;
+    position: relative;
+    min-height: 100%;
 }
 
 body {
-  margin-bottom: 60px;
+    margin-bottom: 1000px;
+    background-color: #f0f0f0; /* Светло-серый цвет */
 }
+
+/* Общие стили для текста в панели */
+.interactive-training-card-name {
+    width: calc(100% - 135px); /* Для корректного отображения */
+    max-width: 1500px; /* Ограничение ширины */
+    word-break: break-word; /* Перенос слов */
+    font-size: 1rem; /* Размер шрифта */
+    font-weight: 500; /* Жирный шрифт */
+    color: #2d307f; /* Цвет текста */
+    padding: 10px; /* Отступ для текста */
+    text-align: center; /* Центрируем текст */
+}
+
+/* Стили для контейнера панелек */
+.interactive-training-container {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 20px;
+}
+
+/* Стиль для каждой панели */
+.interactive-training-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: calc(33.3% - 1.875rem); /* 3 карточки в ряд с учетом отступов */
+    min-height: 130px; /* Минимальная высота */
+    padding: 1.625rem .25rem; /* Отступы */
+    margin: 1.2% 1%; /* Отступы между карточками */
+    background-color: #fff; /* Цвет фона */
+    box-shadow: 0 0 20px rgba(228, 234, 233, 0.4); /* Тень для карточки */
+    border: 0.25rem solid transparent; /* Граница карточки */
+    border-radius: 30px; /* Закругленные углы */
+    word-break: break-all; /* Перенос слов */
+    cursor: pointer; /* Указатель при наведении */
+    transition: transform 0.3s, box-shadow 0.3s; /*Плавный переход*/
+}
+    /*Эффект наведения на панель*/
+    .interactive-training-card:hover {
+        transform: translateY(-5px); /*Поднимает панель при наведении*/
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.2); /*Увеличивает тень при наведении*/
+    }

@@ -1,0 +1,22 @@
+﻿@model IEnumerable<Core.Training>
+
+<div id="tab-interactiveLearning">
+    <h1 class="block-title">Интерактивное обучение</h1>
+    <div class="interactive-training-container">
+        @foreach (var training in Model) // Отображает все тренинги
+        {
+            <div class="interactive-training-card" onclick="openVideo('@training.TrainingUrl')">
+                <div class="interactive-training-preview">
+
+                </div>
+                <div class="interactive-training-card-name">@training.TrainingName</div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+
+    </script>
+}

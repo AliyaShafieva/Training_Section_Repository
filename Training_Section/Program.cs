@@ -1,4 +1,9 @@
-namespace Training_Section
+using Infrastructure;
+using Dapper;
+using Npgsql; // Если вы используете PostgreSQL
+using System.Data;
+
+namespace Training_Section.Web
 {
     public class Program
     {
@@ -6,8 +11,15 @@ namespace Training_Section
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
+            // Регистрация сервисов
             builder.Services.AddControllersWithViews();
+
+            // Добавьте здесь регистрацию вашего ITrainingRepository
+            builder.Services.AddScoped<ITrainingRepository, TrainingRepository>();
+
+            // Регистрация IDbConnection
+            builder.Services.AddScoped<IDbConnection>(provider =>
+                new NpgsqlConnection(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             var app = builder.Build();
 
@@ -15,7 +27,6 @@ namespace Training_Section
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
 
@@ -28,7 +39,7 @@ namespace Training_Section
 
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}");
+                pattern: "{controller=InteractiveLearning}/{action=Index}/{id?}");
 
             app.Run();
         }
