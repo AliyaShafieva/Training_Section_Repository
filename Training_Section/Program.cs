@@ -14,7 +14,7 @@ namespace Training_Section.Web
             // Регистрация сервисов
             builder.Services.AddControllersWithViews();
 
-            // Добавьте здесь регистрацию вашего ITrainingRepository
+            // Регистрация ITrainingRepository
             builder.Services.AddScoped<ITrainingRepository, TrainingRepository>();
 
             // Регистрация IDbConnection
@@ -40,6 +40,11 @@ namespace Training_Section.Web
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=InteractiveLearning}/{action=Index}/{id?}");
+
+            // Маршрут для админки
+            app.MapControllerRoute(
+                name: "admin",
+                pattern: "Admin/{controller=Admin}/{action=Index}/{id?}");
 
             app.Run();
         }

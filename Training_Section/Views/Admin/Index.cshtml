@@ -1,0 +1,26 @@
+﻿@model IEnumerable<Core.Training>
+
+<h1>Список Интерактивных Обучений</h1>
+<a href="/Admin/Create" class="btn btn-primary">Добавить Новое Обучение</a>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Название</th>
+            <th>URL</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var training in Model)
+        {
+            <tr>
+                <td>@training.TrainingName</td>
+                <td>@training.TrainingUrl</td>
+                <td>
+                    <a href="/Admin/Edit/@training.ID" class="btn btn-warning">Редактировать</a>
+                    <a href="/Admin/Delete/@training.ID" class="btn btn-danger">Удалить</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
