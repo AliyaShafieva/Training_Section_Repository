@@ -63,3 +63,69 @@ body {
         transform: translateY(-5px); /*Поднимает панель при наведении*/
         box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.2); /*Увеличивает тень при наведении*/
     }
+
+/* Кастомные стили для кнопки редактирования */
+.btn-edit {
+    background-color: #258cfb; /* Голубой цвет */
+    color: white; /* Цвет текста */
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    text-decoration: none; 
+    transition: background-color 0.3s;
+}
+
+    .btn-edit:hover {
+        background-color: #166dcb; /* Темно-голубой цвет при наведении */
+        color: white; /* Цвет текста */
+    }
+
+/* Кастомные стили для кнопки удаления */
+.btn-delete {
+    background-color: #dc3545; /* Красный цвет */
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: background-color 0.3s;
+}
+
+    .btn-delete:hover {
+        background-color: #c82333; /* Темно-красный цвет при наведении */
+        color: white; /* Цвет текста */
+    }
+
+/* Кнопка назад */
+.btn-back {
+    background-color: #797979; 
+    color: white; /* Цвет текста */
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: background-color 0.3s;
+}
+
+    .btn-back:hover {
+        background-color: #585858; /* Темно-голубой цвет при наведении */
+        color: white; /* Цвет текста */
+    }
+
+/* Кастомные стили для кнопки редактирования */
+.btn-save {
+    background-color: #258cfb;
+    color: white; /* Цвет текста */
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: background-color 0.3s;
+    margin-top: 10px;
+    margin-bottom: 100px; 
+}
+
+    .btn-save:hover {
+        background-color: #166dcb; /* Темно-голубой цвет при наведении */
+        color: white; /* Цвет текста */
+    }

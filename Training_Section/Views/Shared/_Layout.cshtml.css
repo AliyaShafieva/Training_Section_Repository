@@ -10,17 +10,24 @@ a.navbar-brand {
 a {
     color: #1b6ec2;
 }
+.text-primary {
+    color: #42a9ff;
+}
+
+.text-dark {
+    color: #808080;
+}
 
 .btn-primary {
     color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+    background-color: #42a9ff;
+    border-color: #42a9ff;
 }
 
 .nav-pills .nav-link.active, .nav-pills .show > .nav-link {
     color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+    background-color: #42a9ff;
+    border-color: #42a9ff;
 }
 
 .border-top {
@@ -47,4 +54,5 @@ button.accept-policy {
     white-space: nowrap;
     line-height: 60px;
 }
+
 

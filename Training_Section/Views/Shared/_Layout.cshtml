@@ -1,4 +1,9 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var isInteractive = ViewData["CurrentController"]?.ToString() == "InteractiveLearning";
+    var isAdmin = ViewData["CurrentController"]?.ToString() == "Admin";
+}
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -13,7 +18,7 @@
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
                 <a class="navbar-brand" asp-area="" asp-controller="InteractiveLearning" asp-action="Index" style="color: #42a9ff;">
-                    <strong>Обучающий раздел</strong>
+                    <strong>Обучающий раздел |  </strong>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
@@ -22,10 +27,13 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="InteractiveLearning" asp-action="Index">Интерактивное обучение</a> <!-- Основная ссылка на интерактивное обучение -->
+                            <a class="nav-link @(isInteractive ? "text-primary" : "text-dark")" asp-area="" asp-controller="InteractiveLearning" asp-action="Index">Интерактивное обучение</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Admin" asp-action="Index">Админка</a> <!-- Новая ссылка на админку -->
+                            <span class="nav-link text-dark" style="pointer-events: none;"> / </span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(isAdmin ? "text-primary" : "text-dark")" asp-area="" asp-controller="Admin" asp-action="Index">Администратор</a>
                         </li>
                     </ul>
                 </div>

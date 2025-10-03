@@ -16,6 +16,7 @@ namespace TrainingSection.Web.Controllers
 
         public async Task<IActionResult> Index()
         {
+            ViewData["CurrentController"] = "Admin";
             var trainings = await _trainingRepository.GetAllTrainingsAsync();
             return View(trainings);
         }
