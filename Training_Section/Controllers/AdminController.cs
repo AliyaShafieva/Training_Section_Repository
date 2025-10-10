@@ -21,52 +21,36 @@ namespace TrainingSection.Web.Controllers
             return View(trainings);
         }
 
-        public IActionResult Create()
-        {
-            return View();
-        }
-
+        // Создание нового обучения через AJAX
         [HttpPost]
-        public async Task<IActionResult> Create(Training training)
+        public async Task<IActionResult> Create([FromBody] Training training)
         {
             if (ModelState.IsValid)
             {
                 await _trainingRepository.AddTrainingAsync(training);
-                return RedirectToAction("Index");
+                return Ok(); // Возвращает статус 200
             }
-            return View(training);
+            return BadRequest(ModelState); // Возвращает статус 400 с ошибками валидации
         }
 
-        public async Task<IActionResult> Edit(int id)
-        {
-            var training = await _trainingRepository.GetTrainingByIdAsync(id);
-            if (training == null) return NotFound();
-            return View(training);
-        }
-
+        // Редактирование существующего обучения через AJAX
         [HttpPost]
-        public async Task<IActionResult> Edit(Training training)
+        public async Task<IActionResult> Edit([FromBody] Training training)
         {
             if (ModelState.IsValid)
             {
                 await _trainingRepository.UpdateTrainingAsync(training);
-                return RedirectToAction("Index");
+                return Ok(); // Возвращает статус 200
             }
-            return View(training);
+            return BadRequest(ModelState); // Возвращает статус 400 с ошибками валидации
         }
 
+        // Удаление обучения
+        [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
-            var training = await _trainingRepository.GetTrainingByIdAsync(id);
-            if (training == null) return NotFound();
-            return View(training);
-        }
-
-        [HttpPost, ActionName("Delete")]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
             await _trainingRepository.DeleteTrainingAsync(id);
-            return RedirectToAction("Index");
+            return Ok(); // Возвращает статус 200
         }
     }
 }

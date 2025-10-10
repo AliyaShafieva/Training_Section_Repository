@@ -11,6 +11,7 @@
     <title>@ViewData["Title"] - Обучающий раздел</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/_Layout.cshtml.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/TrainingSection.styles.css" asp-append-version="true" />
 </head>
 <body>
@@ -51,9 +52,39 @@
             &copy; 2025 - Обучающий раздел
         </div>
     </footer>
+    <!-- Создаем контейнер для размытия -->
+    <div class="blur-background" id="blurContainer"></div>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        // При открытии модального окна показываем контейнер размытия
+        $('#createModal').on('show.bs.modal', function () {
+            $('#blurContainer').show(); // Показываем контейнер
+        });
+
+        // При закрытии модального окна скрываем контейнер размытия
+        $('#createModal').on('hidden.bs.modal', function () {
+            $('#blurContainer').hide(); // Прячем контейнер
+        });
+
+        $('#editModal').on('show.bs.modal', function () {
+            $('#blurContainer').show();
+        });
+
+        $('#editModal').on('hidden.bs.modal', function () {
+            $('#blurContainer').hide();
+        });
+
+        $('#deleteModal').on('show.bs.modal', function () {
+            $('#blurContainer').show();
+        });
+
+        $('#deleteModal').on('hidden.bs.modal', function () {
+            $('#blurContainer').hide();
+        });
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

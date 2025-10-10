@@ -1,7 +1,8 @@
 ﻿@model IEnumerable<Core.Training>
 
 <h1>Список Интерактивных Обучений</h1>
-<a href="/Admin/Create" class="btn btn-primary">Добавить Новое Обучение</a>
+<button class="btn-edit" data-bs-toggle="modal" data-bs-target="#createModal">Добавить Новое Обучение</button>
+
 <table class="table">
     <thead>
         <tr>
@@ -17,72 +18,169 @@
                 <td>@training.TrainingName</td>
                 <td>@training.TrainingUrl</td>
                 <td>
-                    <a href="/Admin/Edit/@training.ID" class="btn-edit">Редактировать</a>
-                    <a href="/Admin/Delete/@training.ID" class="btn-delete">Удалить</a>
+                    <button class="btn-edit" data-bs-toggle="modal" data-bs-target="#editModal"
+                            data-id="@training.ID"
+                            data-name="@training.TrainingName"
+                            data-url="@training.TrainingUrl">
+                        Редактировать
+                    </button>
+                    <button class="btn-delete" data-bs-toggle="modal" data-bs-target="#deleteModal"
+                            data-id="@training.ID"
+                            data-name="@training.TrainingName">
+                        Удалить
+                    </button>
                 </td>
             </tr>
         }
     </tbody>
 </table>
 
-@* <!-- Модальное окно -->
-<div class="modal" id="deleteModal" tabindex="-1" role="dialog">
-    <div class="modal-dialog" role="document">
+<!-- Модальное окно для добавления -->
+<div class="modal fade" id="createModal" tabindex="-1" aria-labelledby="createModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Удалить Обучение</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <h5 class="modal-title" id="createModalLabel">Добавить Новое Обучение</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <h4 id="trainingName"></h4>
-                <p>Вы уверены, что хотите удалить это обучение?</p>
+                <form id="createForm">
+                    <div class="mb-3">
+                        <label for="trainingName" class="form-label">Название обучения</label>
+                        <input type="text" class="form-control" id="trainingName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="trainingUrl" class="form-label">URL обучения</label>
+                        <input type="url" class="form-control" id="trainingUrl" required>
+                    </div>
+                </form>
             </div>
             <div class="modal-footer">
-                <form id="deleteForm" method="post">
-                    <input type="hidden" name="ID" id="trainingId" />
-                    <button type="submit" class="btn-delete">Удалить</button>
-                </form>
-                <button type="button" class="btn-back" data-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                <button type="button" class="btn btn-primary" id="saveTraining">Сохранить</button>
             </div>
         </div>
     </div>
-</div> *@
+</div>
 
-@* <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
-<!-- Подключаем Bootstrap JS -->
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-<script>
-    function openDeleteModal(id) {
-        $.ajax({
-            url: '@Url.Action("Delete", "Admin")/' + id,
-            method: 'GET',
-            success: function (data) {
-                $('#trainingName').text(data.TrainingName);
-                $('#trainingId').val(data.ID);
-                $('#deleteModal').modal('show');
-            },
-            error: function () {
-                alert("Ошибка при загрузке информации о обучении.");
+<!-- Модальное окно для редактирования -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalLabel">Редактировать Обучение</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <input type="hidden" id="editId" />
+                    <div class="mb-3">
+                        <label for="editTrainingName" class="form-label">Название обучения</label>
+                        <input type="text" class="form-control" id="editTrainingName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editTrainingUrl" class="form-label">URL обучения</label>
+                        <input type="url" class="form-control" id="editTrainingUrl" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                <button type="button" class="btn btn-primary" id="updateTraining">Сохранить изменения</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для удаления -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Удалить Обучение</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Вы уверены, что хотите удалить <span id="deleteTrainingName"></span>?</p>
+                <input type="hidden" id="deleteId" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                <button type="button" class="btn btn-danger" id="confirmDelete">Удалить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('saveTraining').addEventListener('click', async () => {
+            const name = document.getElementById('trainingName').value;
+            const url = document.getElementById('trainingUrl').value;
+
+            const response = await fetch('/Admin/Create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ TrainingName: name, TrainingUrl: url })
+            });
+
+            if (response.ok) {
+                location.reload(); // обновление страницы
             }
         });
-    }
 
-    $('#deleteForm').on('submit', function (e) {
-        e.preventDefault();
-        let form = $(this);
-        $.ajax({
-            url: '@Url.Action("DeleteConfirmed", "Admin")',
-            method: 'POST',
-            data: form.serialize(),
-            success: function () {
-                // Перезагружаем страницу или выполняем другие действия после успешного удаления
-                location.reload();
-            },
-            error: function () {
-                alert("Ошибка при удалении обучения.");
+        document.querySelectorAll('.btn-edit').forEach(button => {
+            button.addEventListener('click', () => {
+                const id = button.getAttribute('data-id');
+                const name = button.getAttribute('data-name');
+                const url = button.getAttribute('data-url');
+
+                document.getElementById('editId').value = id;
+                document.getElementById('editTrainingName').value = name;
+                document.getElementById('editTrainingUrl').value = url;
+            });
+        });
+
+        document.getElementById('updateTraining').addEventListener('click', async () => {
+            const id = document.getElementById('editId').value;
+            const name = document.getElementById('editTrainingName').value;
+            const url = document.getElementById('editTrainingUrl').value;
+
+            const response = await fetch(`/Admin/Edit/${id}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ ID: id, TrainingName: name, TrainingUrl: url })
+            });
+
+            if (response.ok) {
+                location.reload(); // обновление страницы
             }
         });
-    });
-</script> *@
+
+        document.querySelectorAll('.btn-delete').forEach(button => {
+            button.addEventListener('click', () => {
+                const id = button.getAttribute('data-id');
+                const name = button.getAttribute('data-name');
+
+                document.getElementById('deleteId').value = id;
+                document.getElementById('deleteTrainingName').textContent = name;
+            });
+        });
+
+        document.getElementById('confirmDelete').addEventListener('click', async () => {
+            const id = document.getElementById('deleteId').value;
+
+            const response = await fetch(`/Admin/Delete/${id}`, {
+                method: 'POST'
+            });
+
+            if (response.ok) {
+                location.reload(); // обновляем страницу
+            }
+        });
+    </script>
+}

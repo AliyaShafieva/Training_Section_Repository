@@ -66,12 +66,13 @@ body {
 
 /* Кастомные стили для кнопки редактирования */
 .btn-edit {
-    background-color: #258cfb; /* Голубой цвет */
+    background-color: #42a9ff; /* Голубой цвет */
     color: white; /* Цвет текста */
+    font-weight: bold; /* Делаем текст жирным */
     border: none;
     padding: 8px 15px;
-    border-radius: 5px;
-    text-decoration: none; 
+    border-radius: 10px;
+    text-decoration: none;
     transition: background-color 0.3s;
 }
 
@@ -84,9 +85,10 @@ body {
 .btn-delete {
     background-color: #dc3545; /* Красный цвет */
     color: white;
+    font-weight: bold; /* Делаем текст жирным */
     border: none;
     padding: 8px 15px;
-    border-radius: 5px;
+    border-radius: 10px;
     text-decoration: none;
     transition: background-color 0.3s;
 }
@@ -128,4 +130,78 @@ body {
     .btn-save:hover {
         background-color: #166dcb; /* Темно-голубой цвет при наведении */
         color: white; /* Цвет текста */
+    }
+
+
+/* Класс для размытия фона */
+.blur-background {
+    position: fixed; /* Фиксируем размытый фон */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    backdrop-filter: blur(8px); /* Уровень размытия */
+    z-index: 999; /* Повышаем z-index для фона */
+    display: none; /* Скрываем по умолчанию */
+}
+
+/*--------------||||||||----------МОДАЛЬНОЕ ОКНО---------|||||||||---------------*/
+
+.modal-content {
+    border-radius: 20px; /* Закругленные углы для карточки модального окна */
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); /* Тень для глубины */
+}
+
+/* Заголовок модального окна */
+.modal-header {
+    background-color: #42a9ff; /* Цвет фона заголовка */
+    color: white; /* Цвет текста заголовка */
+    border-top-left-radius: 20px; /* для нижнего левого угла*/
+    border-top-right-radius: 20px; /*для нижнего правого угла*/
+    border-bottom: none; /* Убираем границу */
+    padding: 15px 20px; /* Отступы */
+}
+
+/* Тело модального окна */
+.modal-body {
+    background-color: #f8f9fa; /* Светлый фон для содержимого */
+    padding: 20px; /* Отступы */
+}
+
+/* Инпуты в модальном окне */
+.form-control {
+    border-radius: 5px; /* Закругленные углы для инпутов */
+    border: 1px solid #cccccc; /* Цвет границы */
+}
+
+    .form-control:focus {
+        border-color: #258cfb; /* Цвет границы при фокусе */
+        box-shadow: 0 0 0 0.2rem rgba(37, 140, 251, 0.25); /* Тень при фокусе */
+    }
+
+/* Кнопки в модальном окне */
+.modal-footer .btn {
+    border-radius: 5px; /* Закругленные углы для кнопок */
+    padding: 10px 15px; /* Отступы */
+}
+
+/* Кнопка "Сохранить" */
+.btn-primary {
+    background-color: #42a9ff; /* Основной цвет кнопки */
+    color: white; /* Цвет текста */
+
+}
+
+    .btn-primary:hover {
+        background-color: #3393e3; /* Цвет кнопки при наведении */
+    }
+
+/* Кнопка "Закрыть" */
+.btn-secondary {
+    background-color: #6c757d; /* Серый цвет кнопки */
+    color: white; /* Цвет текста */
+}
+
+    .btn-secondary:hover {
+        background-color: #565e64; /* Темно-серый цвет кнопки при наведении */
     }
