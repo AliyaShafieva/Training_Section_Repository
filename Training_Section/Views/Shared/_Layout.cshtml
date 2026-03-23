@@ -1,4 +1,4 @@
-﻿@{
+﻿﻿@{
     var isInteractive = ViewData["CurrentController"]?.ToString() == "InteractiveLearning";
     var isAdmin = ViewData["CurrentController"]?.ToString() == "Admin";
 }
@@ -41,17 +41,13 @@
             </div>
         </nav>
     </header>
+
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2025 - Обучающий раздел
-        </div>
-    </footer>
     <!-- Создаем контейнер для размытия -->
     <div class="blur-background" id="blurContainer"></div>
 
@@ -59,14 +55,13 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script>
-        // При открытии модального окна показываем контейнер размытия
+        // JavaScript для модальных окон
         $('#createModal').on('show.bs.modal', function () {
-            $('#blurContainer').show(); // Показываем контейнер
+            $('#blurContainer').show();
         });
 
-        // При закрытии модального окна скрываем контейнер размытия
         $('#createModal').on('hidden.bs.modal', function () {
-            $('#blurContainer').hide(); // Прячем контейнер
+            $('#blurContainer').hide();
         });
 
         $('#editModal').on('show.bs.modal', function () {
@@ -85,6 +80,7 @@
             $('#blurContainer').hide();
         });
     </script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

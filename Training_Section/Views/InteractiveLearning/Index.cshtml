@@ -1,22 +1,199 @@
 ﻿@model IEnumerable<Core.Training>
 
-<div id="tab-interactiveLearning">
-    <h1 class="block-title">Интерактивное обучение</h1>
-    <div class="interactive-training-container">
-        @foreach (var training in Model) // Отображает все тренинги
-        {
-            <div class="interactive-training-card" onclick="openVideo('@training.TrainingUrl')">
-                <div class="interactive-training-preview">
-
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <!-- Шапка страницы -->
+            <h1>Интерактивное Обучение</h1>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Основное содержимое -->
+            <div id="tab-interactiveLearning">
+                @* <h2 class="block-title">Доступные Обучения</h2> *@
+                <div class="interactive-training-container">
+                    @foreach (var training in Model)
+                    {
+                        <a href="@Url.Action("InteractiveDetails", "InteractiveLearning", new { id = training.ID })" class="interactive-training-card">
+                            <div class="interactive-training-preview">
+                            </div>
+                            <div class="interactive-training-card-name">@training.TrainingName</div>
+                        </a>
+                    }
                 </div>
-                <div class="interactive-training-card-name">@training.TrainingName</div>
             </div>
-        }
+        </div>
+        <div class="col-md-4 sidebar">
+            <!-- Боковое меню -->
+            <h3>Обучения</h3>
+            <button class="btn-edit" data-bs-toggle="modal" data-bs-target="#createModal">Добавить новое обучение</button>
+            <ul class="sidebar-menu">
+                @foreach (var training in Model)
+                {
+                    <li>
+                        <span>
+                            @training.TrainingName
+                            <button class="btn-edit" data-bs-toggle="modal" data-bs-target="#editModal"
+                                    data-id="@training.ID"
+                                    data-name="@training.TrainingName">
+                                Редактировать
+                            </button>
+                            <button class="btn-delete" data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                    data-id="@training.ID"
+                                    data-name="@training.TrainingName">
+                                Удалить
+                            </button>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+@* \\---- Модальное окно для добавления ----// *@
+
+<div class="modal fade" id="createModal" tabindex="-1" aria-labelledby="createModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createModalLabel">Добавить Новое Обучение</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="createForm">
+                    <div class="mb-3">
+                        <label for="trainingName" class="form-label">Название обучения</label>
+                        <input type="text" class="form-control" id="trainingName" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                <button type="button" class="btn btn-primary" id="saveTraining">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* \\----  Модальное окно для редактирования ----// *@
+
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalLabel">Редактировать Обучение</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <input type="hidden" id="editId" />
+                    <div class="mb-3">
+                        <label for="editTrainingName" class="form-label">Название обучения</label>
+                        <input type="text" class="form-control" id="editTrainingName" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                <button type="button" class="btn btn-primary" id="updateTraining">Сохранить изменения</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@* \\---- Модальное окно для удаления ----// *@
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Удалить Обучение</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Вы уверены, что хотите удалить <span id="deleteTrainingName"></span>?</p>
+                <input type="hidden" id="deleteId" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                <button type="button" class="btn btn-danger" id="confirmDelete">Удалить</button>
+            </div>
+        </div>
     </div>
 </div>
 
 @section Scripts {
     <script>
+        document.getElementById('saveTraining').addEventListener('click', async () => {
+            const name = document.getElementById('trainingName').value;
+            // const url = document.getElementById('trainingUrl').value;
 
+            const response = await fetch('/Admin/Create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ TrainingName: name})
+            });
+
+            if (response.ok) {
+                location.reload(); // обновление страницы
+            }
+        });
+
+        document.querySelectorAll('.btn-edit').forEach(button => {
+            button.addEventListener('click', () => {
+                const id = button.getAttribute('data-id');
+                const name = button.getAttribute('data-name');
+                // const url = button.getAttribute('data-url');
+
+                document.getElementById('editId').value = id;
+                document.getElementById('editTrainingName').value = name;
+                // document.getElementById('editTrainingUrl').value = url;
+            });
+        });
+
+        document.getElementById('updateTraining').addEventListener('click', async () => {
+            const id = document.getElementById('editId').value;
+            const name = document.getElementById('editTrainingName').value;
+            // const url = document.getElementById('editTrainingUrl').value;
+
+            const response = await fetch(`/Admin/Edit/${id}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ ID: id, TrainingName: name})
+            });
+
+            if (response.ok) {
+                location.reload();
+            }
+        });
+
+        document.querySelectorAll('.btn-delete').forEach(button => {
+            button.addEventListener('click', () => {
+                const id = button.getAttribute('data-id');
+                const name = button.getAttribute('data-name');
+
+                document.getElementById('deleteId').value = id;
+                document.getElementById('deleteTrainingName').textContent = name;
+            });
+        });
+
+        document.getElementById('confirmDelete').addEventListener('click', async () => {
+            const id = document.getElementById('deleteId').value;
+
+            const response = await fetch(`/Admin/Delete/${id}`, {
+                method: 'POST'
+            });
+
+            if (response.ok) {
+                location.reload();
+            }
+        });
     </script>
 }

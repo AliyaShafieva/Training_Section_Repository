@@ -7,21 +7,20 @@
     <thead>
         <tr>
             <th>Название</th>
-            <th>URL</th>
+@*             <th>URL</th> *@
             <th>Действия</th>
         </tr>
     </thead>
     <tbody>
         @foreach (var training in Model)
-        {
+        { 
             <tr>
                 <td>@training.TrainingName</td>
-                <td>@training.TrainingUrl</td>
+                @* <td>@training.TrainingUrl</td> *@
                 <td>
                     <button class="btn-edit" data-bs-toggle="modal" data-bs-target="#editModal"
                             data-id="@training.ID"
-                            data-name="@training.TrainingName"
-                            data-url="@training.TrainingUrl">
+                            data-name="@training.TrainingName"> 
                         Редактировать
                     </button>
                     <button class="btn-delete" data-bs-toggle="modal" data-bs-target="#deleteModal"
@@ -35,7 +34,8 @@
     </tbody>
 </table>
 
-<!-- Модальное окно для добавления -->
+@* \\---- Модальное окно для добавления ----// *@
+
 <div class="modal fade" id="createModal" tabindex="-1" aria-labelledby="createModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
@@ -49,10 +49,10 @@
                         <label for="trainingName" class="form-label">Название обучения</label>
                         <input type="text" class="form-control" id="trainingName" required>
                     </div>
-                    <div class="mb-3">
+                    @* <div class="mb-3">
                         <label for="trainingUrl" class="form-label">URL обучения</label>
                         <input type="url" class="form-control" id="trainingUrl" required>
-                    </div>
+                    </div> *@
                 </form>
             </div>
             <div class="modal-footer">
@@ -63,7 +63,8 @@
     </div>
 </div>
 
-<!-- Модальное окно для редактирования -->
+@* \\----  Модальное окно для редактирования ----// *@
+
 <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
@@ -78,10 +79,10 @@
                         <label for="editTrainingName" class="form-label">Название обучения</label>
                         <input type="text" class="form-control" id="editTrainingName" required>
                     </div>
-                    <div class="mb-3">
+                    @* <div class="mb-3">
                         <label for="editTrainingUrl" class="form-label">URL обучения</label>
                         <input type="url" class="form-control" id="editTrainingUrl" required>
-                    </div>
+                    </div> *@
                 </form>
             </div>
             <div class="modal-footer">
@@ -92,7 +93,8 @@
     </div>
 </div>
 
-<!-- Модальное окно для удаления -->
+@* \\---- Модальное окно для удаления ----// *@
+
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
@@ -157,7 +159,7 @@
             });
 
             if (response.ok) {
-                location.reload(); // обновление страницы
+                location.reload(); 
             }
         });
 
@@ -179,7 +181,7 @@
             });
 
             if (response.ok) {
-                location.reload(); // обновляем страницу
+                location.reload(); 
             }
         });
     </script>

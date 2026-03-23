@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Infrastructure;
+using Training_Section.Models;
 
 namespace TrainingSection.Web.Controllers
 {
@@ -18,5 +19,52 @@ namespace TrainingSection.Web.Controllers
             var trainings = await _trainingRepository.GetAllTrainingsAsync();
             return View(trainings);
         }
+
+        public async Task<IActionResult> InteractiveDetails(int id, int? step)
+        {
+            var training = await _trainingRepository.GetTrainingByIdAsync(id);
+            if (training == null)
+            {
+                return NotFound();
+            }
+
+            var interactiveDetails = await _trainingRepository.GetInteractiveDetailsByTrainingIdAsync(training.ID);
+            var currentStep = step ?? 1; // Если step не задан, используем 1 как значение по умолчанию
+
+            // Получим деталь текущего шага
+            var currentDetail = await _trainingRepository.GetDetailByStepAsync(training.ID, currentStep);
+
+            var viewModel = new InteractiveDetailsViewModel
+            {
+                Training = training,
+                Details = interactiveDetails,
+                CurrentStep = currentStep,
+                CurrentDetail = currentDetail
+            };
+
+            return View(viewModel);
+        }
+        //public async Task<IActionResult> InteractiveDetails(int id)
+        //{
+        //    var training = await _trainingRepository.GetTrainingByIdAsync(id);
+        //    if (training == null)
+        //    {
+        //        return NotFound();
+        //    }
+
+        //    var interactiveDetails = await _trainingRepository.GetInteractiveDetailsByTrainingIdAsync(training.ID);
+
+        //    var viewModel = new InteractiveDetailsViewModel
+        //    {
+        //        Training = training,      // Забираем напрямую, так как training - это один объект
+        //        Details = interactiveDetails
+        //    };
+
+
+        //    return View(viewModel);
+        //}
+
+
+
     }
 }

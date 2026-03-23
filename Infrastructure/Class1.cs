@@ -11,6 +11,14 @@ namespace Infrastructure
         Task AddTrainingAsync(Training training);
         Task UpdateTrainingAsync(Training training);
         Task DeleteTrainingAsync(int id);
+        Task<IEnumerable<Interactive_Details>> GetInteractiveDetailsByTrainingIdAsync(int trainingId);
+        Task AddImageAsync(Images image);
+        Task AddInteractiveDetailAsync(Interactive_Details detail);
+        Task<Interactive_Details> GetDetailByStepAsync(int trainingId, int step);
+        Task DeleteInteractiveDetailAsync(int id);
+        Task<Interactive_Details> GetDetailByIdAsync(int id);
+        Task UpdateInteractiveDetailAsync(Interactive_Details detail);
+
     }
 
     public class TrainingRepository : ITrainingRepository
@@ -24,32 +32,75 @@ namespace Infrastructure
 
         public async Task<IEnumerable<Training>> GetAllTrainingsAsync()
         {
-            var sql = "SELECT * FROM public.\"TrainigsList\"";
+            var sql = "SELECT * FROM public.\"Trainings\"";
             return await _db.QueryAsync<Training>(sql);
         }
 
         public async Task<Training> GetTrainingByIdAsync(int id)
         {
-            var sql = "SELECT * FROM public.\"TrainigsList\" WHERE \"ID\" = @Id";
+            var sql = "SELECT * FROM public.\"Trainings\" WHERE \"ID\" = @Id";
             return await _db.QuerySingleOrDefaultAsync<Training>(sql, new { Id = id });
         }
 
         public async Task AddTrainingAsync(Training training)
         {
-            var sql = "INSERT INTO public.\"TrainigsList\" (\"TrainingName\", \"TrainingUrl\") VALUES (@TrainingName, @TrainingUrl)";
+            var sql = "INSERT INTO public.\"Trainings\" (\"TrainingName\") VALUES (@TrainingName)";
             await _db.ExecuteAsync(sql, training);
         }
 
         public async Task UpdateTrainingAsync(Training training)
         {
-            var sql = "UPDATE public.\"TrainigsList\" SET \"TrainingName\" = @TrainingName, \"TrainingUrl\" = @TrainingUrl WHERE \"ID\" = @ID";
+            var sql = "UPDATE public.\"Trainings\" SET \"TrainingName\" = @TrainingName WHERE \"ID\" = @ID";
             await _db.ExecuteAsync(sql, training);
         }
 
         public async Task DeleteTrainingAsync(int id)
         {
-            var sql = "DELETE FROM public.\"TrainigsList\" WHERE \"ID\" = @Id";
+            var sql = "DELETE FROM public.\"Trainings\" WHERE \"ID\" = @Id";
             await _db.ExecuteAsync(sql, new { Id = id });
+        }
+
+        public async Task<IEnumerable<Interactive_Details>> GetInteractiveDetailsByTrainingIdAsync(int trainingId)
+        {
+            var sql = "SELECT * FROM public.\"InteractiveDetails\" WHERE \"ID_Training\" = @TrainingId";
+            return await _db.QueryAsync<Interactive_Details>(sql, new { TrainingId = trainingId });
+        }
+
+        public async Task AddImageAsync(Images image)
+        {
+            var sql = "INSERT INTO public.\"Images\" (\"Image\", \"Text\") VALUES (@Image, @Text)";
+            await _db.ExecuteAsync(sql, image);
+        }
+
+        public async Task AddInteractiveDetailAsync(Interactive_Details detail)
+        {
+            var sql = "INSERT INTO public.\"InteractiveDetails\" (\"ID_Training\", \"Step\", \"Image\", \"Text\", \"ID_EParameters\") VALUES (@ID_Training, @Step, @Image, @Text, @ID_EParameters)";
+            await _db.ExecuteAsync(sql, detail);
+        }
+
+        public async Task<Interactive_Details> GetDetailByStepAsync(int trainingId, int step)
+        {
+            var sql = "SELECT * FROM public.\"InteractiveDetails\" WHERE \"ID_Training\" = @ID_Training AND \"Step\" = @Step";
+            return await _db.QueryFirstOrDefaultAsync<Interactive_Details>(sql, new { ID_Training = trainingId, Step = step });
+        }
+
+
+        public async Task DeleteInteractiveDetailAsync(int detailId)
+        {
+            var sql = "DELETE FROM public.\"InteractiveDetails\" WHERE \"ID\" = @DetailId";
+            await _db.ExecuteAsync(sql, new { DetailId = detailId });
+        }
+
+        public async Task<Interactive_Details> GetDetailByIdAsync(int id)
+        {
+            var sql = "SELECT * FROM public.\"InteractiveDetails\" WHERE \"ID\" = @Id";
+            return await _db.QueryFirstOrDefaultAsync<Interactive_Details>(sql, new { Id = id });
+        }
+
+        public async Task UpdateInteractiveDetailAsync(Interactive_Details detail)
+        {
+            var sql = "UPDATE public.\"InteractiveDetails\" SET \"Image\" = @Image, \"Text\" = @Text WHERE \"ID_Training\" = @ID_Training AND \"Step\" = @Step";
+            await _db.ExecuteAsync(sql, detail);
         }
     }
 

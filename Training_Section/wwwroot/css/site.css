@@ -7,10 +7,14 @@ html {
         font-size: 16px;
     }
 }
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+*:focus {
+    style: inherit !important;
+    outline: none !important;
+    box-shadow: none !important;
 }
+/*.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}*/
 
 html {
     position: relative;
@@ -22,12 +26,24 @@ body {
     background-color: #f0f0f0; 
 }
 
+header {
+    position: fixed; /* Фиксируем шапку */
+    top: 0; /* Привязываем к верхней части страницы */
+    left: 0;
+    right: 0; /* Задаем ширину на всю страницу */
+    z-index: 1000; /* Убедимся, что шапка находится поверх другого контента */
+}
+
+.container {
+    padding-top: 90px; /* Создаем отступ, чтобы основное содержимое не перекрывалось шапкой */
+}
+
 /* Общие стили для текста в панели */
 .interactive-training-card-name {
-    width: calc(100% - 135px); /* Для корректного отображения */
+    /*width: calc(100% - 135px);*/ /* Для корректного отображения */
     max-width: 1500px; /* Ограничение ширины */
     word-break: break-word; /* Перенос слов */
-    font-size: 1rem; /* Размер шрифта */
+    font-size: 19px; /* Размер шрифта */
     font-weight: 500; /* Жирный шрифт */
     color: #2d307f; /* Цвет текста */
     padding: 10px; /* Отступ для текста */
@@ -46,7 +62,7 @@ body {
     position: relative;
     display: flex;
     flex-direction: column;
-    width: calc(33.3% - 1.875rem); /* 3 карточки в ряд с учетом отступов */
+    width: calc(39.3% - -2.125rem);
     min-height: 130px; /* Минимальная высота */
     padding: 1.625rem .25rem; /* Отступы */
     margin: 1.2% 1%; /* Отступы между карточками */
@@ -205,3 +221,94 @@ body {
     .btn-secondary:hover {
         background-color: #565e64; /* Темно-серый цвет кнопки при наведении */
     }
+
+
+
+
+.interactive-details-container {
+    display: flex;
+    flex-direction: column; /* Расположим карточки в столбик */
+    align-items: flex-start; /* Выравнивание карточек по центру */
+    gap: 40px; /* Расстояние между карточками */
+    margin-top: 60px;
+}
+
+.interactive-detail-card {
+    border: 1px solid #ccc; /* Граница карточки */
+    border-radius: 8px; /* Закругление углов */
+    overflow: hidden; /* Прячем часть изображения, выходящую за пределы */
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Тень */
+    width: 100%; /* Ширина карточки на всю ширину контейнера */
+    max-width: 800px; /* Максимальная ширина карточки */
+    position: relative; 
+}
+
+    /*.interactive-detail-card:hover {
+        transform: scale(1.05);*/ /* Увеличиваем карточку при наведении */
+    /*}*/
+
+.interactive-detail-image {
+    width: 100%; /* Ширина изображения на всю карточку */
+    height: auto; /* Автоматическая высота */
+}
+
+.interactive-detail-text {
+    padding: 10px; /* Отступы от текста */
+    font-size: 18px; /* Размер шрифта */
+    color: #333; /* Цвет текста */
+    font-weight: bold;
+}
+
+.fixed-button {
+    position: absolute; /* или fixed, если хотите, чтобы кнопка оставалась видимой при прокрутке */
+    right: 100px; /* расстояние от правого края */
+    top: 180px; /* расстояние от верхнего края */
+    z-index: 1000; /* уровень наложения, чтобы кнопка была поверх других элементов */
+}
+.site-button {
+    background-color: #42a9ff;
+    color: white;
+    font-size: 23px;
+    padding-inline: 69px;
+    font-weight: bold;
+    border-radius: 10px;
+}
+.site-button:hover {
+    color: white;
+    background-color: #258cfb;
+}
+
+
+.sidebar {
+    background-color: #fff; /* Светлый фон для бокового меню */
+    padding: 20px; /* Отступы */
+    border-radius: 5px; /* Закругленные углы */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Тень для глубины */
+    position: fixed; /* Фиксируем меню справа */
+    right: 0; /* Выровнять вправо */
+    top: 65px; /* Выровнять от верхней части страницы */
+    bottom: 0; /* Сжать до самого низа страницы */
+    overflow-y: auto; /* Прокрутка если содержимое превышает высоту */
+    width: 360px;
+}
+
+.sidebar-menu {
+    list-style-type: none; /* Убираем маркеры списка */
+    padding: 0; /* Убираем внутренние отступы у списка */
+}
+
+    .sidebar-menu li {
+        margin: 10px 0; /* Отступ между пунктами меню */
+    }
+
+    .sidebar-menu button {
+        color: #007bff; /* Цвет текста кнопок */
+        background: none; /* Убираем фон */
+        border: none; /* Убираем рамки */
+        padding: 0;
+        cursor: pointer; /* Стрелка курсора для кнопки */
+    }
+
+.container-fluid {
+    top: 150px;
+}

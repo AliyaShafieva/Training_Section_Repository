@@ -1,0 +1,335 @@
+﻿@model InteractiveDetailsViewModel
+
+<h1>@Model.Training.TrainingName</h1>
+
+<div class="sidebar">
+    <button id="addStepButton" class="btn btn-secondary">Добавить шаг</button>
+    <button id="addButton" class="btn btn-primary">Добавить кнопку</button>
+    <button id="addTextField" class="btn btn-secondary">Добавить текстовое поле</button>
+  
+    <ul id="stepList">
+        @foreach (var detail in Model.Details)
+        {
+            <li onclick="selectStep(@detail.Step)" style="cursor: pointer;">Шаг @detail.Step</li>
+            <button onclick="deleteStep(@detail.ID)" class="btn btn-danger btn-sm">Удалить</button>
+        }
+    </ul>
+</div>
+
+
+<div class="interactive-details-container">
+    <div id="currentDetailCard" class="interactive-detail-card">
+        <img id="currentImage" src="@Model.CurrentDetail?.Image" alt="Image for current step" class="interactive-detail-image" />
+        <p id="currentText">@Model.CurrentDetail?.Text ?? "Описание для шага @Model.CurrentStep"</p>
+    </div>
+
+    <div class="image-upload-container">
+        <input type="file" id="imageInput" accept="image/*" />
+        <button id="uploadButton">Добавить изображение</button>
+        <span id="uploadMessage"></span>
+    </div>
+</div>
+
+<input type="hidden" id="trainingId" value="@Model.Training.ID" />
+<input type="hidden" id="currentStep" value="@Model.CurrentStep" />
+
+
+<script type="text/javascript"> // скрипты для кнопок с элементами
+    let isDragging = false;
+    let isResizing = false;
+    let offsetX, offsetY;
+    let startX, startY, startWidth, startHeight;
+
+    function makeDraggable(element) {
+        let isDragging = false;
+
+        element.onmousedown = function(event) {
+            isDragging = true;
+
+            // Сохраняем начальные координаты курсора
+            const initialMouseX = event.clientX;
+            const initialMouseY = event.clientY;
+
+            // Получаем текущие положения элемента
+            const initialElementX = element.offsetLeft;
+            const initialElementY = element.offsetTop;
+
+            document.onmousemove = function(event) {
+                if (isDragging) {
+                    // Вычисляем новое положение элемента
+                    const newX = initialElementX + (event.clientX - initialMouseX);
+                    const newY = initialElementY + (event.clientY - initialMouseY);
+
+                    // Устанавливаем новое положение
+                    element.style.left = newX + 'px';
+                    element.style.top = newY + 'px';
+                    element.style.position = 'absolute'; // Убедитесь, что элемент позиционируется
+                }
+            };
+
+            document.onmouseup = function() {
+                isDragging = false;
+                document.onmousemove = null; // Убираем обработчик для перемещения
+                document.onmouseup = null; // Убираем обработчик для отжатия кнопки
+            };
+
+            event.preventDefault(); // Предотвращаем выделение текста и другие действия по умолчанию
+        };
+    }
+
+    function makeResizable(element) {
+        const resizeHandle = document.createElement('div');
+        resizeHandle.style.width = '10px';
+        resizeHandle.style.height = '10px';
+        resizeHandle.style.background = 'blue';
+        resizeHandle.style.cursor = 'nwse-resize';
+        resizeHandle.style.position = 'absolute'; // Обязательно для работы ручки изменения размера
+        resizeHandle.style.right = '0';
+        resizeHandle.style.bottom = '0';
+        resizeHandle.style.zIndex = '100';
+
+        element.style.position = 'absolute'; // Позиционируем кнопку абсолютно
+        element.appendChild(resizeHandle);
+
+        resizeHandle.onmousedown = function(event) {
+            event.stopPropagation();
+            isResizing = true;
+            startX = event.clientX;
+            startY = event.clientY;
+            startWidth = element.offsetWidth;
+            startHeight = element.offsetHeight;
+
+            document.onmousemove = function(event) {
+                if (isResizing) {
+                    const newWidth = Math.max(50, startWidth + (event.clientX - startX));
+                    const newHeight = Math.max(20, startHeight + (event.clientY - startY));
+
+                    element.style.width = newWidth + 'px';
+                    element.style.height = newHeight + 'px';
+                }
+            };
+
+            document.onmouseup = function() {
+                isResizing = false;
+                document.onmousemove = null;
+                document.onmouseup = null;
+            };
+
+            event.preventDefault();
+        };
+    }
+
+    function addButton() {
+        const newButton = document.createElement('button');
+        newButton.innerText = 'Новая кнопка';
+        newButton.className = 'btn site-button';
+        newButton.style.position = 'absolute';
+        newButton.style.left = '50%';
+        newButton.style.top = '50%';
+        newButton.style.transform = 'translate(-50%, -50%)';
+        newButton.style.zIndex = '10'; // Помещаем кнопку поверх изображения
+
+        const currentDetailCard = document.getElementById('currentDetailCard');
+        currentDetailCard.appendChild(newButton); // Добавляем кнопку в карточку
+
+        makeDraggable(newButton); // Делаем кнопку перетаскиваемой
+        makeResizable(newButton);
+    }
+
+    function addTextField() {
+        const newTextField = document.createElement('div');
+        newTextField.style.position = 'absolute';
+        newTextField.style.left = '100px';
+        newTextField.style.top = '200px';
+        newTextField.style.width = '150px';
+        newTextField.style.height = '30px';
+        newTextField.style.display = 'inline-block'; // Убедитесь, что text field помещается внутри блока
+
+        const textField = document.createElement('input');
+        textField.type = 'text';
+        textField.placeholder = 'Текстовое поле';
+        textField.style.width = '100%'; // Занимает всю ширину родителя
+        textField.style.height = '100%'; // Занимает всю высоту родителя
+        textField.style.boxSizing = 'border-box'; // Чтобы избежать переполнения
+
+        newTextField.appendChild(textField);
+        document.body.appendChild(newTextField);
+        makeDraggable(newTextField);
+        makeResizable(newTextField);
+    }
+
+    document.getElementById('addButton').onclick = addButton;
+    document.getElementById('addTextField').onclick = addTextField;
+
+    window.onload = function () {
+        const initialButtons = document.querySelectorAll('.fixed-button a');
+        initialButtons.forEach(button => makeDraggable(button));
+    };
+</script> 
+
+<script type="text/javascript"> // Скрипт для добавления картинки
+    const uploadButton = document.getElementById('uploadButton');
+    uploadButton.onclick = async function () {
+        const fileInput = document.getElementById('imageInput');
+        const file = fileInput.files[0];
+        const trainingId = document.getElementById('trainingId').value;
+        const currentStep = document.getElementById('currentStep').value; // Теперь это будет работать
+
+        if (!file) {
+            alert('Пожалуйста, выберите изображение.');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('image', file);
+        formData.append('trainingId', trainingId);
+        formData.append('currentStep', currentStep);
+
+        try {
+            const response = await fetch('/Admin/UploadImage', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                document.getElementById('uploadMessage').textContent = 'Изображение загружено: ' + result.imagePath;
+                location.reload();
+            } else {
+                alert('Ошибка загрузки изображения.');
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+        }
+    };
+</script> 
+
+<script> // скрипт для шагов
+    let currentStep = @Model.CurrentStep;
+
+    document.getElementById('addStepButton').onclick = function () {
+        currentStep++;
+        document.getElementById("currentStep").value = currentStep; // Обновляем скрытое поле
+        updateStepList(); // Обновляем список шагов
+        clearCurrentDetail(); // Очищаем текущие детали
+    };
+
+    function updateStepList() {
+        const stepList = document.getElementById('stepList');
+        const stepItem = document.createElement('li');
+        stepItem.innerText = 'Шаг ' + currentStep;
+        stepItem.onclick = function () { selectStep(currentStep); }; // Делаем шаг кликабельным
+        stepList.appendChild(stepItem);
+    }
+
+    function clearCurrentDetail() {
+        document.getElementById('currentImage').src = ''; // Очищаем изображение
+        document.getElementById('currentText').innerText = ''; // Очищаем текст
+    }
+
+    document.getElementById('uploadButton').onclick = function () {
+        const trainingId = document.getElementById('trainingId').value;
+        const imageInput = document.getElementById('imageInput').files[0];
+
+        if (!imageInput) {
+            alert("Пожалуйста, выберите изображение для загрузки.");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('image', imageInput);
+        formData.append('trainingId', trainingId);
+        formData.append('currentStep', currentStep);
+
+        fetch(`/Admin/UploadImage`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.imagePath) {
+                document.getElementById('currentImage').src = data.imagePath; // Обновляем изображение для текущего шага
+                document.getElementById('uploadMessage').innerText = "Изображение добавлено!";
+            } else {
+                document.getElementById('uploadMessage').innerText = "Ошибка при добавлении изображения.";
+            }
+        })
+        .catch(error => {
+            console.error('Ошибка при загрузке изображения:', error);
+        });
+    }
+
+    function selectStep(step) {
+        const trainingId = document.getElementById('trainingId').value; // Получаем ID тренинга
+        window.location.href = `/InteractiveLearning/InteractiveDetails?id=${trainingId}&step=${step}`;
+    }
+
+    function loadCurrentDetail() {
+        const trainingId = document.getElementById('trainingId').value;
+
+        fetch(`/GetDetailByStep?trainingId=${trainingId}&step=${currentStep}`)
+            .then(response => response.json())
+            .then(data => {
+                console.log('Полученные данные:', data); // Для отладки
+                if (data.image) {
+                    document.getElementById('currentImage').src = data.image; // Устанавливаем изображение
+                    document.getElementById('currentText').innerText = data.text || 'Описание для шага ' + currentStep;
+                } else {
+                    document.getElementById('currentImage').src = ''; // Очищаем, если нет картинки
+                    document.getElementById('currentText').innerText = 'Описание для шага ' + currentStep;
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка при загрузке деталей шага:', error);
+            });
+    }
+
+    function deleteStep(detailId) {
+        const trainingId = document.getElementById('trainingId').value;
+
+        if (confirm("Вы уверены, что хотите удалить этот шаг?")) {
+            fetch(`/Admin/DeleteStep?trainingId=${trainingId}&detailId=${detailId}`, {
+                method: 'DELETE'
+            })
+            .then(response => {
+                if (response.ok) {
+                    location.reload(); // Перезагрузите страницу, чтобы обновить список шагов
+                } else {
+                    alert("Ошибка при удалении шага.");
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка при удалении шага:', error);
+                alert("Произошла ошибка.");
+            });
+        }
+    }
+
+    // function deleteStep(stepId) {
+    //     if (confirm("Вы уверены, что хотите удалить этот шаг?")) {
+    //         fetch(`/YourController/DeleteStep`, {
+    //             method: 'POST',
+    //             headers: {
+    //                 'Content-Type': 'application/json'
+    //             },
+    //             body: JSON.stringify({ id: stepId })
+    //         })
+    //         .then(response => {
+    //             if (response.ok) {
+    //                 // Удаляем шаг из списка на клиенте
+    //                 const stepList = document.getElementById('stepList');
+    //                 const stepItem = document.querySelector(`li button[onclick="deleteStep(${stepId})"]`).parentElement;
+    //                 stepList.removeChild(stepItem);
+    //                 alert("Шаг успешно удалён.");
+    //             } else {
+    //                 alert("Ошибка при удалении шага.");
+    //             }
+    //         })
+    //         .catch(error => {
+    //             console.error("Ошибка:", error);
+    //             alert("Ошибка при удалении шага.");
+    //         });
+    //     }
+    // }
+
+</script>
