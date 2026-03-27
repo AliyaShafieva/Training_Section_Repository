@@ -12,13 +12,12 @@ namespace Infrastructure
         Task UpdateTrainingAsync(Training training);
         Task DeleteTrainingAsync(int id);
         Task<IEnumerable<Interactive_Details>> GetInteractiveDetailsByTrainingIdAsync(int trainingId);
-        Task AddImageAsync(Images image);
         Task AddInteractiveDetailAsync(Interactive_Details detail);
         Task<Interactive_Details> GetDetailByStepAsync(int trainingId, int step);
         Task DeleteInteractiveDetailAsync(int id);
         Task<Interactive_Details> GetDetailByIdAsync(int id);
         Task UpdateInteractiveDetailAsync(Interactive_Details detail);
-
+        Task AddParametersAsync(Parameters parameters);
     }
 
     public class TrainingRepository : ITrainingRepository
@@ -66,12 +65,6 @@ namespace Infrastructure
             return await _db.QueryAsync<Interactive_Details>(sql, new { TrainingId = trainingId });
         }
 
-        public async Task AddImageAsync(Images image)
-        {
-            var sql = "INSERT INTO public.\"Images\" (\"Image\", \"Text\") VALUES (@Image, @Text)";
-            await _db.ExecuteAsync(sql, image);
-        }
-
         public async Task AddInteractiveDetailAsync(Interactive_Details detail)
         {
             var sql = "INSERT INTO public.\"InteractiveDetails\" (\"ID_Training\", \"Step\", \"Image\", \"Text\", \"ID_EParameters\") VALUES (@ID_Training, @Step, @Image, @Text, @ID_EParameters)";
@@ -99,8 +92,14 @@ namespace Infrastructure
 
         public async Task UpdateInteractiveDetailAsync(Interactive_Details detail)
         {
-            var sql = "UPDATE public.\"InteractiveDetails\" SET \"Image\" = @Image, \"Text\" = @Text WHERE \"ID_Training\" = @ID_Training AND \"Step\" = @Step";
+            var sql = "UPDATE public.\"InteractiveDetails\" SET \"Step\" = @Step, \"Image\" = @Image, \"Text\" = @Text WHERE \"ID\" = @ID";
             await _db.ExecuteAsync(sql, detail);
+        }
+
+        public async Task AddParametersAsync(Parameters parameters)
+        {
+            var sql = "INSERT INTO public.\"Parameters\" (\"Element\", \"Coordinates_X\", \"Coordinates_Y\", \"Width\", \"Height\", \"Radius\", \"Colour\", \"Font_Size\", \"Link\", \"Value\") VALUES (@Element, @Coordinates_X, @Coordinates_Y, @Width, @Height, @Radius, @Colour, @Font_Size, @Link, @Value)";
+            await _db.ExecuteAsync(sql, parameters);
         }
     }
 

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Infrastructure;
 using Core;
 using System.Threading.Tasks;
+using Training_Section.Models;
 
 namespace TrainingSection.Web.Controllers
 {
@@ -120,38 +121,60 @@ namespace TrainingSection.Web.Controllers
         [HttpDelete]
         public async Task<IActionResult> DeleteStep(int trainingId, int detailId)
         {
-            await _trainingRepository.DeleteInteractiveDetailAsync(detailId); // Удаляем по ID
-            return Ok(); // Возвращаем успешный ответ
+            var detail = await _trainingRepository.GetDetailByIdAsync(detailId);
+            if (detail == null)
+            {
+                return NotFound();
+            }
+
+            await _trainingRepository.DeleteInteractiveDetailAsync(detailId);
+            var remainingDetails = await _trainingRepository.GetInteractiveDetailsByTrainingIdAsync(trainingId);
+
+            for (int i = 0; i < remainingDetails.Count(); i++)
+            {
+                var item = remainingDetails.ElementAt(i);
+                item.Step = i + 1;
+                await _trainingRepository.UpdateInteractiveDetailAsync(item);
+            }
+
+            return Ok();
         }
 
-        //[HttpPost]
-        //public async Task<IActionResult> UploadImage(IFormFile image)
-        //{
-        //    if (image != null && image.Length > 0)
-        //    {
-        //        // Определяем путь для сохранения
-        //        var fileName = Path.GetFileName(image.FileName);
-        //        var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/image", fileName);
+        [HttpGet]
+        public async Task<IActionResult> GetInteractiveDetailsByTrainingId(int trainingId)
+        {
+            var details = await _trainingRepository.GetInteractiveDetailsByTrainingIdAsync(trainingId);
+            return Json(details);
+        }
 
-        //        // Сохраняем изображение на сервере
-        //        using (var stream = new FileStream(filePath, FileMode.Create))
-        //        {
-        //            await image.CopyToAsync(stream);
-        //        }
+        [HttpPost]
+        public async Task<IActionResult> SaveButtonParameters([FromBody] SaveButtonRequest request)
+        {
+            if (ModelState.IsValid)
+            {
+                var parameters = new Parameters
+                {
+                    Element = request.Parameters.Element,
+                    Coordinates_X = request.Parameters.Coordinates_X,
+                    Coordinates_Y = request.Parameters.Coordinates_Y,
+                    Width = request.Parameters.Width,
+                    Height = request.Parameters.Height,
+                    Radius = request.Parameters.Radius,
+                    Colour = request.Parameters.Colour,
+                    Font_Size = request.Parameters.Font_Size,
+                    Link = request.Parameters.Link,
+                    Value = request.Parameters.Value
+                };
 
-        //        // Добавляем информацию об изображении в базу данных
-        //        var newImage = new Images
-        //        {
-        //            Image = $"/image/{fileName}", // Сохраняем путь к изображению
-        //            Text = "Описание изображения" // Здесь можете добавить нужное описание
-        //        };
+                await _trainingRepository.AddParametersAsync(parameters);
 
-        //        await _trainingRepository.AddImageAsync(newImage);
+                return Ok();
+            }
 
-        //        return Json(new { imagePath = newImage.Image });
-        //    }
+            return BadRequest(ModelState);
+        }
 
-        //    return BadRequest("Изображение не загружено.");
-        //}
     }
+    
 }
+

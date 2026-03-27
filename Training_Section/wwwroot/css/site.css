@@ -312,3 +312,40 @@ header {
 .container-fluid {
     top: 150px;
 }
+
+.tab-content {
+    display: none; /* Скрываем содержимое всех вкладок по умолчанию */
+}
+
+    .tab-content.active {
+        display: block; /* Показываем активную вкладку */
+    }
+
+
+
+.tab-buttons {
+    display: flex; /* Свободное расположение кнопок в одну линию */
+    justify-content: space-between; /* Разделяем их */
+    width: 100%; /* Занимаем всю ширину бокового меню */
+}
+
+.btn-tab {
+    background-color: white; /* Белый фон */
+    color: black; /* Черный текст */
+    flex: 1; /* Заполняем доступное пространство */
+    border: none; /* Убираем рамки */
+    padding: 0px; /* Отступы для кнопок */
+    cursor: pointer; /* Курсор-указатель */
+    text-align: center; /* Центрируем текст */
+    font-size: 17px;
+}
+
+    .btn-tab:hover {
+        background-color: #f0f0f0; /* Изменение фона при наведении */
+    }
+
+.divider {
+    height: 1px; /* Высота линии */
+    background-color: #ccc; /* Цвет линии */
+    margin: 10px 0; /* Отступы сверху и снизу */
+}

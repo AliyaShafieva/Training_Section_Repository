@@ -3,24 +3,47 @@
 <h1>@Model.Training.TrainingName</h1>
 
 <div class="sidebar">
-    <button id="addStepButton" class="btn btn-secondary">Добавить шаг</button>
-    <button id="addButton" class="btn btn-primary">Добавить кнопку</button>
-    <button id="addTextField" class="btn btn-secondary">Добавить текстовое поле</button>
-  
-    <ul id="stepList">
-        @foreach (var detail in Model.Details)
-        {
-            <li onclick="selectStep(@detail.Step)" style="cursor: pointer;">Шаг @detail.Step</li>
-            <button onclick="deleteStep(@detail.ID)" class="btn btn-danger btn-sm">Удалить</button>
-        }
-    </ul>
+    <div class="tab-buttons">
+        <button id="tabSteps" class="btn btn-tab active">Шаги</button>
+        <button id="tabElements" class="btn btn-tab">Элементы</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div id="stepsContainer" class="tab-content">
+        <button id="addStepButton" class="btn btn-secondary">Добавить шаг</button>
+        <ul id="stepList">
+            @foreach (var detail in Model.Details)
+            {
+                <li onclick="selectStep(@detail.Step)" style="cursor: pointer;">Шаг @detail.Step</li>
+                <button onclick="deleteStep(@detail.ID)" class="btn btn-danger btn-sm">Удалить</button>
+            }
+        </ul>
+    </div>
+
+    <div id="elementsContainer" class="tab-content" style="display: none;">
+        <button id="addButton" class="btn btn-primary">Добавить кнопку</button>
+        <button id="addTextField" class="btn btn-secondary">Добавить текстовое поле</button>
+
+        <div class="radius-control">
+            <label for="radiusRange">Радиус закругления:</label>
+            <input type="range" id="radiusRange" min="0" max="90" value="10" />
+            <span id="radiusValue">10px</span>
+        </div>
+        <div class="color-control">
+            <label for="colorPicker">Цвет кнопки:</label>
+            <input type="color" id="colorPicker" value="#007bff" />
+        </div>
+
+        <button id="saveButton" class="btn btn-success">Сохранить кнопку</button>
+    </div>
 </div>
 
 
 <div class="interactive-details-container">
     <div id="currentDetailCard" class="interactive-detail-card">
         <img id="currentImage" src="@Model.CurrentDetail?.Image" alt="Image for current step" class="interactive-detail-image" />
-        <p id="currentText">@Model.CurrentDetail?.Text ?? "Описание для шага @Model.CurrentStep"</p>
+        <p id="currentText">@Model.CurrentDetail?.Text ?? "Шаг @Model.CurrentStep"</p>
     </div>
 
     <div class="image-upload-container">
@@ -33,12 +56,33 @@
 <input type="hidden" id="trainingId" value="@Model.Training.ID" />
 <input type="hidden" id="currentStep" value="@Model.CurrentStep" />
 
+<script type="text/javascript"> // скрипт для вкладок бокового меню
+     document.getElementById('tabSteps').onclick = function () {
+        document.getElementById('stepsContainer').style.display = 'block';
+        document.getElementById('elementsContainer').style.display = 'none';
+        this.classList.add('active');
+        document.getElementById('tabElements').classList.remove('active');
+    };
+
+    document.getElementById('tabElements').onclick = function () {
+        document.getElementById('stepsContainer').style.display = 'none';
+        document.getElementById('elementsContainer').style.display = 'block';
+        this.classList.add('active');
+        document.getElementById('tabSteps').classList.remove('active');
+    };
+
+    // Активируем вкладку "Шаги" по умолчанию
+    document.getElementById('tabSteps').click();
+</script>
+
 
 <script type="text/javascript"> // скрипты для кнопок с элементами
     let isDragging = false;
     let isResizing = false;
     let offsetX, offsetY;
     let startX, startY, startWidth, startHeight;
+    let currentButton = null; // Переменная для хранения текущей кнопки
+
 
     function makeDraggable(element) {
         let isDragging = false;
@@ -134,7 +178,29 @@
 
         makeDraggable(newButton); // Делаем кнопку перетаскиваемой
         makeResizable(newButton);
+
+        currentButton = newButton; // Устанавливаем текущую кнопку для изменения радиуса
+        updateRadius(); // Устанавливаем начальное значение радиуса
+        updateColor(); // Устанавливаем начальное значение цвета
     }
+        // Обновляем радиус
+    function updateRadius() {
+        if (currentButton) {
+            const radius = document.getElementById('radiusRange').value;
+            currentButton.style.borderRadius = radius + 'px';
+            document.getElementById('radiusValue').innerText = radius + 'px';
+        }
+    }
+
+    function updateColor() {
+        if (currentButton) {
+            const color = document.getElementById('colorPicker').value;
+            currentButton.style.backgroundColor = color;
+        }
+    }
+
+    document.getElementById('radiusRange').addEventListener('input', updateRadius);
+    document.getElementById('colorPicker').addEventListener('input', updateColor);
 
     function addTextField() {
         const newTextField = document.createElement('div');
@@ -161,11 +227,110 @@
     document.getElementById('addButton').onclick = addButton;
     document.getElementById('addTextField').onclick = addTextField;
 
-    window.onload = function () {
-        const initialButtons = document.querySelectorAll('.fixed-button a');
-        initialButtons.forEach(button => makeDraggable(button));
-    };
+    // document.getElementById('saveButton').onclick = function() {
+    //     if (!currentButton) {
+    //         alert("Пожалуйста, создайте кнопку перед сохранением.");
+    //         return;
+    //     }
+
+    //     // Получаем параметры кнопки
+    //     const coordinatesX = currentButton.offsetLeft;
+    //     const coordinatesY = currentButton.offsetTop;
+    //     const width = currentButton.offsetWidth;
+    //     const height = currentButton.offsetHeight;
+    //     const radius = document.getElementById('radiusRange').value;
+    //     const color = document.getElementById('colorPicker').value;
+    //     // const trainingId = document.getElementById('trainingId').value;
+
+    //     // Создание объекта с параметрами
+    //     const parameters = {
+    //         Element: "button", // Убедитесь, что это правильный ID элемента
+    //         Coordinates_X: coordinatesX,
+    //         Coordinates_Y: coordinatesY,
+    //         Width: width,
+    //         Height: height,
+    //         Radius: radius,
+    //         Colour: color
+
+    //     };
+
+    //     // Отправка данных на сервер
+    //     fetch(`/Admin/SaveButtonParameters`, {
+    //         method: 'POST',
+    //         headers: {
+    //             'Content-Type': 'application/json',
+    //         },
+    //         body: JSON.stringify({ Parameters: parameters }) 
+    //     })
+    //     .then(response => {
+    //         if (response.ok) {
+    //             alert("Кнопка сохранена успешно!");
+    //         } else {
+    //             alert("Ошибка при сохранении кнопки.");
+    //         }
+    //     })
+    //     .catch(error => {
+    //         console.error('Ошибка:', error);
+    //     });
+    // };
+
+    // window.onload = function () {
+    //     const initialButtons = document.querySelectorAll('.fixed-button a');
+    //     initialButtons.forEach(button => makeDraggable(button));
+    // };
 </script> 
+
+
+<script>
+
+    document.getElementById('saveButton').onclick = async function() {
+        if (!currentButton) {
+            alert("Пожалуйста, создайте кнопку перед сохранением.");
+            return;
+        }
+
+        const coordinatesX = currentButton.offsetLeft;
+        const coordinatesY = currentButton.offsetTop;
+        const width = currentButton.offsetWidth;
+        const height = currentButton.offsetHeight;
+        const radius = document.getElementById('radiusRange').value;
+        const color = document.getElementById('colorPicker').value;
+        const fontSize = 14; // Задайте необходимый размер шрифта
+        const link = ''; // Возможно, вы хотите добавить поле для ссылки на кнопку
+        const value = currentButton.innerText; // Получаем текст кнопки
+
+        const parameters = {
+            Element: "button",
+            Coordinates_X: coordinatesX,
+            Coordinates_Y: coordinatesY,
+            Width: width,
+            Height: height,
+            Radius: radius,
+            Colour: color,
+            Font_Size: fontSize,
+            Link: link,
+            Value: value
+        };
+
+        try {
+            const response = await fetch('/Admin/SaveButtonParameters', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ Parameters: parameters })
+            });
+
+            if (response.ok) {
+                alert("Кнопка сохранена успешно!");
+            } else {
+                alert("Ошибка при сохранении кнопки.");
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+        }
+    };
+</script>
 
 <script type="text/javascript"> // Скрипт для добавления картинки
     const uploadButton = document.getElementById('uploadButton');
@@ -173,7 +338,7 @@
         const fileInput = document.getElementById('imageInput');
         const file = fileInput.files[0];
         const trainingId = document.getElementById('trainingId').value;
-        const currentStep = document.getElementById('currentStep').value; // Теперь это будет работать
+        const currentStep = document.getElementById('currentStep').value; 
 
         if (!file) {
             alert('Пожалуйста, выберите изображение.');
@@ -250,6 +415,7 @@
             if (data.imagePath) {
                 document.getElementById('currentImage').src = data.imagePath; // Обновляем изображение для текущего шага
                 document.getElementById('uploadMessage').innerText = "Изображение добавлено!";
+                   location.reload();
             } else {
                 document.getElementById('uploadMessage').innerText = "Ошибка при добавлении изображения.";
             }
@@ -273,10 +439,10 @@
                 console.log('Полученные данные:', data); // Для отладки
                 if (data.image) {
                     document.getElementById('currentImage').src = data.image; // Устанавливаем изображение
-                    document.getElementById('currentText').innerText = data.text || 'Описание для шага ' + currentStep;
+                    document.getElementById('currentText').innerText = data.text || 'Шаг ' + currentStep;
                 } else {
                     document.getElementById('currentImage').src = ''; // Очищаем, если нет картинки
-                    document.getElementById('currentText').innerText = 'Описание для шага ' + currentStep;
+                    document.getElementById('currentText').innerText = 'Шаг ' + currentStep;
                 }
             })
             .catch(error => {
@@ -293,8 +459,9 @@
             })
             .then(response => {
                 if (response.ok) {
-                    location.reload(); // Перезагрузите страницу, чтобы обновить список шагов
-                } else {
+                    refreshStepList(); // Обновляем список шагов с сервера
+                       location.reload();
+                   } else {
                     alert("Ошибка при удалении шага.");
                 }
             })
@@ -303,6 +470,27 @@
                 alert("Произошла ошибка.");
             });
         }
+    }
+
+    function refreshStepList() {
+        const trainingId = document.getElementById('trainingId').value;
+
+        fetch(`/Admin/GetInteractiveDetailsByTrainingId?trainingId=${trainingId}`)
+            .then(response => response.json())
+            .then(data => {
+                const stepList = document.getElementById('stepList');
+                stepList.innerHTML = '';
+
+                data.forEach(detail => {
+                    const stepItem = document.createElement('li');
+                    stepItem.innerText = 'Шаг ' + detail.Step;
+                    stepItem.onclick = function () { selectStep(detail.Step); };
+                    stepList.appendChild(stepItem);
+                });
+            })
+            .catch(error => {
+                console.error('Ошибка при получении шагов:', error);
+            });
     }
 
     // function deleteStep(stepId) {
