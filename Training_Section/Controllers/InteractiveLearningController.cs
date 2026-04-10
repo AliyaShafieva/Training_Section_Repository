@@ -34,12 +34,16 @@ namespace TrainingSection.Web.Controllers
             // Получим деталь текущего шага
             var currentDetail = await _trainingRepository.GetDetailByStepAsync(training.ID, currentStep);
 
+            // Получите параметры для текущей детали
+            var parameters = await _trainingRepository.GetParametersByDetailId(currentDetail.ID_EParameters);
+
             var viewModel = new InteractiveDetailsViewModel
             {
                 Training = training,
                 Details = interactiveDetails,
                 CurrentStep = currentStep,
-                CurrentDetail = currentDetail
+                CurrentDetail = currentDetail,
+                Parameters = parameters // Добавляем параметры в модель представления
             };
 
             return View(viewModel);

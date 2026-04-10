@@ -17,7 +17,10 @@ namespace Infrastructure
         Task DeleteInteractiveDetailAsync(int id);
         Task<Interactive_Details> GetDetailByIdAsync(int id);
         Task UpdateInteractiveDetailAsync(Interactive_Details detail);
-        Task AddParametersAsync(Parameters parameters);
+        Task<int> AddParametersAsync(Parameters parameters);
+        Task<IEnumerable<Parameters>> GetParametersByDetailId(int detailId);
+        Task AddInteractiveDetailWithParametersAsync(Interactive_Details detail, Parameters parameters);
+        Task UpdateInteractiveDetailWithEParametersAsync(Interactive_Details detail);
     }
 
     public class TrainingRepository : ITrainingRepository
@@ -67,7 +70,7 @@ namespace Infrastructure
 
         public async Task AddInteractiveDetailAsync(Interactive_Details detail)
         {
-            var sql = "INSERT INTO public.\"InteractiveDetails\" (\"ID_Training\", \"Step\", \"Image\", \"Text\", \"ID_EParameters\") VALUES (@ID_Training, @Step, @Image, @Text, @ID_EParameters)";
+            var sql = "INSERT INTO public.\"InteractiveDetails\" (\"ID_Training\", \"Step\", \"Image\", \"Text\") VALUES (@ID_Training, @Step, @Image, @Text)";
             await _db.ExecuteAsync(sql, detail);
         }
 
@@ -90,16 +93,55 @@ namespace Infrastructure
             return await _db.QueryFirstOrDefaultAsync<Interactive_Details>(sql, new { Id = id });
         }
 
+        //public async Task UpdateInteractiveDetailAsync(Interactive_Details detail)
+        //{
+        //    var sql = "UPDATE public.\"InteractiveDetails\" \"ID_Training\" = @ID_Training, \"Step\" = @Step, \"Image\" = @Image, \"Text\" = @Text, \"ID_EParameters\" = @ID_EParameters WHERE \"ID\" = @ID";
+        //    await _db.ExecuteAsync(sql, detail);
+        //}
+
         public async Task UpdateInteractiveDetailAsync(Interactive_Details detail)
         {
             var sql = "UPDATE public.\"InteractiveDetails\" SET \"Step\" = @Step, \"Image\" = @Image, \"Text\" = @Text WHERE \"ID\" = @ID";
             await _db.ExecuteAsync(sql, detail);
         }
 
-        public async Task AddParametersAsync(Parameters parameters)
+        public async Task UpdateInteractiveDetailWithEParametersAsync(Interactive_Details detail)
         {
-            var sql = "INSERT INTO public.\"Parameters\" (\"Element\", \"Coordinates_X\", \"Coordinates_Y\", \"Width\", \"Height\", \"Radius\", \"Colour\", \"Font_Size\", \"Link\", \"Value\") VALUES (@Element, @Coordinates_X, @Coordinates_Y, @Width, @Height, @Radius, @Colour, @Font_Size, @Link, @Value)";
-            await _db.ExecuteAsync(sql, parameters);
+            var sql = "UPDATE public.\"InteractiveDetails\" SET \"ID_EParameters\" = @ID_EParameters WHERE \"ID\" = @ID";
+            await _db.ExecuteAsync(sql, detail);
+        }
+
+        public async Task<int> AddParametersAsync(Parameters parameters)
+        {
+            var sql = "INSERT INTO public.\"Parameters\" (\"Element\", \"Coordinates_X\", \"Coordinates_Y\", \"Width\", \"Height\", \"Radius\", \"Colour\", \"Font_Size\", \"Link\", \"Value\") VALUES (@Element, @Coordinates_X, @Coordinates_Y, @Width, @Height, @Radius, @Colour, @Font_Size, @Link, @Value) RETURNING \"ID\"";
+            return await _db.ExecuteScalarAsync<int>(sql, parameters);
+        }
+
+        public async Task<IEnumerable<Parameters>> GetParametersByDetailId(int detailId)
+        {
+            var sql = "SELECT * FROM public.\"Parameters\" WHERE \"ID\" = @DetailId";
+            return await _db.QueryAsync<Parameters>(sql, new { DetailId = detailId });
+        }
+
+        public async Task AddInteractiveDetailWithParametersAsync(Interactive_Details detail, Parameters parameters)
+        {
+            using var transaction = _db.BeginTransaction();
+            try
+            {
+                // Сначала добавьте параметры и получите ID
+                detail.ID_EParameters = await AddParametersAsync(parameters); // Сохранение параметров и сохранение ID
+
+                // Затем добавьте деталь с установленным ID_EParameters
+                var sql = "INSERT INTO public.\"InteractiveDetails\" (\"ID_Training\", \"Step\", \"Image\", \"Text\", \"ID_EParameters\") VALUES (@ID_Training, @Step, @Image, @Text, @ID_EParameters)";
+                await _db.ExecuteAsync(sql, detail, transaction);
+
+                transaction.Commit();
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
         }
     }
 

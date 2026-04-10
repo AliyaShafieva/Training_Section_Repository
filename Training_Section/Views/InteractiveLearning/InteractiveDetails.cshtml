@@ -44,6 +44,26 @@
     <div id="currentDetailCard" class="interactive-detail-card">
         <img id="currentImage" src="@Model.CurrentDetail?.Image" alt="Image for current step" class="interactive-detail-image" />
         <p id="currentText">@Model.CurrentDetail?.Text ?? "Шаг @Model.CurrentStep"</p>
+
+        <!-- Вставляем кнопки, используя параметры из модели -->
+        @if (Model.Parameters != null && Model.Parameters.Any())
+        {
+            foreach (var param in Model.Parameters)
+            {
+                <button style="position: absolute;
+                               left: @(param.Coordinates_Y - (param.Width / 2))px;
+                               top: @(param.Coordinates_X - (param.Height / 2))px;
+                               width: @(param.Width)px;
+                               height: @(param.Height)px;
+                               border-radius: @(param.Radius)px;
+                               background-color: @(param.Colour);
+                               font-size: @(param.Font_Size)px;">
+                               
+                    @* @param.Element; *@
+                    @param.Value
+                </button>
+            }
+        }
     </div>
 
     <div class="image-upload-container">
@@ -163,6 +183,7 @@
         };
     }
 
+
     function addButton() {
         const newButton = document.createElement('button');
         newButton.innerText = 'Новая кнопка';
@@ -182,7 +203,17 @@
         currentButton = newButton; // Устанавливаем текущую кнопку для изменения радиуса
         updateRadius(); // Устанавливаем начальное значение радиуса
         updateColor(); // Устанавливаем начальное значение цвета
+
+           // Обновляем значения для TrainingId и CurrentStep
+           const trainingId = document.getElementById('trainingId').value;
+           const currentStep = document.getElementById('currentStep').value;
+
+           console.log('TrainingId:', trainingId);
+           console.log('CurrentStep:', currentStep);
     }
+
+ 
+
         // Обновляем радиус
     function updateRadius() {
         if (currentButton) {
@@ -209,14 +240,14 @@
         newTextField.style.top = '200px';
         newTextField.style.width = '150px';
         newTextField.style.height = '30px';
-        newTextField.style.display = 'inline-block'; // Убедитесь, что text field помещается внутри блока
+        newTextField.style.display = 'inline-block';
 
         const textField = document.createElement('input');
         textField.type = 'text';
         textField.placeholder = 'Текстовое поле';
         textField.style.width = '100%'; // Занимает всю ширину родителя
         textField.style.height = '100%'; // Занимает всю высоту родителя
-        textField.style.boxSizing = 'border-box'; // Чтобы избежать переполнения
+        textField.style.boxSizing = 'border-box'; 
 
         newTextField.appendChild(textField);
         document.body.appendChild(newTextField);
@@ -227,77 +258,31 @@
     document.getElementById('addButton').onclick = addButton;
     document.getElementById('addTextField').onclick = addTextField;
 
-    // document.getElementById('saveButton').onclick = function() {
-    //     if (!currentButton) {
-    //         alert("Пожалуйста, создайте кнопку перед сохранением.");
-    //         return;
-    //     }
-
-    //     // Получаем параметры кнопки
-    //     const coordinatesX = currentButton.offsetLeft;
-    //     const coordinatesY = currentButton.offsetTop;
-    //     const width = currentButton.offsetWidth;
-    //     const height = currentButton.offsetHeight;
-    //     const radius = document.getElementById('radiusRange').value;
-    //     const color = document.getElementById('colorPicker').value;
-    //     // const trainingId = document.getElementById('trainingId').value;
-
-    //     // Создание объекта с параметрами
-    //     const parameters = {
-    //         Element: "button", // Убедитесь, что это правильный ID элемента
-    //         Coordinates_X: coordinatesX,
-    //         Coordinates_Y: coordinatesY,
-    //         Width: width,
-    //         Height: height,
-    //         Radius: radius,
-    //         Colour: color
-
-    //     };
-
-    //     // Отправка данных на сервер
-    //     fetch(`/Admin/SaveButtonParameters`, {
-    //         method: 'POST',
-    //         headers: {
-    //             'Content-Type': 'application/json',
-    //         },
-    //         body: JSON.stringify({ Parameters: parameters }) 
-    //     })
-    //     .then(response => {
-    //         if (response.ok) {
-    //             alert("Кнопка сохранена успешно!");
-    //         } else {
-    //             alert("Ошибка при сохранении кнопки.");
-    //         }
-    //     })
-    //     .catch(error => {
-    //         console.error('Ошибка:', error);
-    //     });
-    // };
-
-    // window.onload = function () {
-    //     const initialButtons = document.querySelectorAll('.fixed-button a');
-    //     initialButtons.forEach(button => makeDraggable(button));
-    // };
 </script> 
 
 
-<script>
+<script type="text/javascript">  // скрипт для сохранения кнопки
 
     document.getElementById('saveButton').onclick = async function() {
-        if (!currentButton) {
-            alert("Пожалуйста, создайте кнопку перед сохранением.");
-            return;
-        }
+        
+        const trainingId = document.getElementById('trainingId').value;
+        const currentStep = document.getElementById('currentStep').value;
 
-        const coordinatesX = currentButton.offsetLeft;
-        const coordinatesY = currentButton.offsetTop;
+          const coordinatesX = currentButton.offsetTop;
+          const coordinatesY = currentButton.offsetLeft;
         const width = currentButton.offsetWidth;
         const height = currentButton.offsetHeight;
         const radius = document.getElementById('radiusRange').value;
         const color = document.getElementById('colorPicker').value;
-        const fontSize = 14; // Задайте необходимый размер шрифта
-        const link = ''; // Возможно, вы хотите добавить поле для ссылки на кнопку
-        const value = currentButton.innerText; // Получаем текст кнопки
+        const fontSize = 14; 
+        const link = ''; 
+        const value = currentButton.innerText;
+        
+
+           if (!currentButton) {
+               alert("Пожалуйста, создайте кнопку перед сохранением.");
+               return;
+           }
 
         const parameters = {
             Element: "button",
@@ -313,12 +298,12 @@
         };
 
         try {
-            const response = await fetch('/Admin/SaveButtonParameters', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ Parameters: parameters })
+              const response = await fetch(`/Admin/SaveButtonParameters?trainingId=${trainingId}&step=${currentStep}`, {
+              method: 'POST',
+              headers: {
+                  'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ Parameters: parameters })
             });
 
             if (response.ok) {
@@ -332,7 +317,7 @@
     };
 </script>
 
-<script type="text/javascript"> // Скрипт для добавления картинки
+@* <script type="text/javascript"> // Скрипт для добавления картинки
     const uploadButton = document.getElementById('uploadButton');
     uploadButton.onclick = async function () {
         const fileInput = document.getElementById('imageInput');
@@ -367,7 +352,7 @@
             console.error('Ошибка:', error);
         }
     };
-</script> 
+</script>  *@
 
 <script> // скрипт для шагов
     let currentStep = @Model.CurrentStep;
@@ -392,7 +377,7 @@
         document.getElementById('currentText').innerText = ''; // Очищаем текст
     }
 
-    document.getElementById('uploadButton').onclick = function () {
+    document.getElementById('uploadButton').onclick = function () { // скрипт для добавления картинки
         const trainingId = document.getElementById('trainingId').value;
         const imageInput = document.getElementById('imageInput').files[0];
 
@@ -426,28 +411,89 @@
     }
 
     function selectStep(step) {
-        const trainingId = document.getElementById('trainingId').value; // Получаем ID тренинга
-        window.location.href = `/InteractiveLearning/InteractiveDetails?id=${trainingId}&step=${step}`;
+        // const trainingId = document.getElementById('trainingId').value; // Получаем ID тренинга
+       // window.location.href = `/InteractiveLearning/InteractiveDetails?id=${trainingId}&step=${step}`;
+       currentStep = step; // Обновляем текущий шаг
+       document.getElementById('currentStep').value = currentStep; // Сохраняем его в скрытое поле
+       const trainingId = document.getElementById('trainingId').value; // Получаем ID тренинга
+       window.location.href = `/InteractiveLearning/InteractiveDetails?id=${trainingId}&step=${step}`;
+       // loadCurrentDetail(); // Загружаем детали для текущего шага
     }
 
-    function loadCurrentDetail() {
-        const trainingId = document.getElementById('trainingId').value;
+    // function loadCurrentDetail() {
+    //     const trainingId = document.getElementById('trainingId').value;
 
-        fetch(`/GetDetailByStep?trainingId=${trainingId}&step=${currentStep}`)
-            .then(response => response.json())
-            .then(data => {
-                console.log('Полученные данные:', data); // Для отладки
-                if (data.image) {
-                    document.getElementById('currentImage').src = data.image; // Устанавливаем изображение
-                    document.getElementById('currentText').innerText = data.text || 'Шаг ' + currentStep;
-                } else {
-                    document.getElementById('currentImage').src = ''; // Очищаем, если нет картинки
-                    document.getElementById('currentText').innerText = 'Шаг ' + currentStep;
-                }
-            })
-            .catch(error => {
-                console.error('Ошибка при загрузке деталей шага:', error);
-            });
+    //     fetch(`/GetDetailByStep?trainingId=${trainingId}&step=${currentStep}`)
+    //         .then(response => response.json())
+    //         .then(data => {
+    //             console.log('Полученные данные:', data); // Для отладки
+    //             if (data.image) {
+    //                 document.getElementById('currentImage').src = data.image; // Устанавливаем изображение
+    //                 document.getElementById('currentText').innerText = data.text || 'Шаг ' + currentStep;
+    //             } else {
+    //                 document.getElementById('currentImage').src = ''; // Очищаем, если нет картинки
+    //                 document.getElementById('currentText').innerText = 'Шаг ' + currentStep;
+    //             }
+    //         })
+    //         .catch(error => {
+    //             console.error('Ошибка при загрузке деталей шага:', error);
+    //         });
+    // }
+    function loadCurrentDetail() {
+       const trainingId = document.getElementById('trainingId').value;
+
+       fetch(`/Admin/GetDetailByStep?trainingId=${trainingId}&step=${currentStep}`)
+           .then(response => response.json())
+           .then(data => {
+               if (data.image) {
+                   document.getElementById('currentImage').src = data.image;
+                   document.getElementById('currentText').innerText = data.text || 'Шаг ' + currentStep;
+
+                   // Загрузка параметров кнопки по ID_EParameters
+                   loadParameters(data.parametersId); // Загрузка параметров кнопок
+               }
+           })
+           .catch(error => {
+               console.error('Ошибка при загрузке деталей шага:', error);
+           });
+    }
+
+    // Метод для загрузки параметров по ID
+    function loadParameters(detailId) {
+          fetch(`/Admin/GetParametersByDetailId?detailId=${detailId}`)
+           .then(response => response.json())
+           .then(parameters => {
+               const currentDetailCard = document.getElementById('currentDetailCard');
+               currentDetailCard.innerHTML = ''; // Очищаем предыдущие кнопки
+
+                  console.log("Полученные параметры:", parameters); // Отладка
+
+               // Показать кнопку, если параметры существуют
+               if (parameters && parameters.length > 0) {
+                   parameters.forEach(param => {
+                       const button = document.createElement('button');
+                       button.innerText = param.Element;
+                       button.style.position = 'absolute';
+                          button.style.left = `${Math.max(0, Math.min(parameters.Coordinates_X, currentDetailCard.offsetWidth - parameters.Width))}px`;
+                          button.style.top = `${Math.max(0, Math.min(parameters.Coordinates_Y, currentDetailCard.offsetHeight - parameters.Height))}px`;
+                       button.style.width = `${param.Width}px`;
+                       button.style.height = `${param.Height}px`;
+                       button.style.borderRadius = `${param.Radius}px`;
+                       button.style.backgroundColor = param.Colour;
+                       button.style.fontSize = `${param.Font_Size}px`;
+                       button.style.zIndex = '100';
+                          button.style.display = "inline-block"; // Добавлено
+                       button.style.opacity = "1"; // Добавлено
+                       makeDraggable(button);
+                       makeResizable(button);
+
+                       currentDetailCard.appendChild(button);
+                   });
+               }
+           })
+           .catch(error => {
+               console.error('Ошибка при загрузке параметров:', error);
+           });
     }
 
     function deleteStep(detailId) {

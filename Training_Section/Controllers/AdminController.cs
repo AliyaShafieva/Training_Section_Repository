@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+п»їusing Microsoft.AspNetCore.Mvc;
 using Infrastructure;
 using Core;
 using System.Threading.Tasks;
@@ -22,36 +22,36 @@ namespace TrainingSection.Web.Controllers
             return View(trainings);
         }
 
-        // Создание нового обучения через AJAX
+        // РЎРѕР·РґР°РЅРёРµ РЅРѕРІРѕРіРѕ РѕР±СѓС‡РµРЅРёСЏ С‡РµСЂРµР· AJAX
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] Training training)
         {
             if (ModelState.IsValid)
             {
                 await _trainingRepository.AddTrainingAsync(training);
-                return Ok(); // Возвращает статус 200
+                return Ok(); // Р’РѕР·РІСЂР°С‰Р°РµС‚ СЃС‚Р°С‚СѓСЃ 200
             }
-            return BadRequest(ModelState); // Возвращает статус 400 с ошибками валидации
+            return BadRequest(ModelState); // Р’РѕР·РІСЂР°С‰Р°РµС‚ СЃС‚Р°С‚СѓСЃ 400 СЃ РѕС€РёР±РєР°РјРё РІР°Р»РёРґР°С†РёРё
         }
 
-        // Редактирование существующего обучения через AJAX
+        // Р РµРґР°РєС‚РёСЂРѕРІР°РЅРёРµ СЃСѓС‰РµСЃС‚РІСѓСЋС‰РµРіРѕ РѕР±СѓС‡РµРЅРёСЏ С‡РµСЂРµР· AJAX
         [HttpPost]
         public async Task<IActionResult> Edit([FromBody] Training training)
         {
             if (ModelState.IsValid)
             {
                 await _trainingRepository.UpdateTrainingAsync(training);
-                return Ok(); // Возвращает статус 200
+                return Ok(); // Р’РѕР·РІСЂР°С‰Р°РµС‚ СЃС‚Р°С‚СѓСЃ 200
             }
-            return BadRequest(ModelState); // Возвращает статус 400 с ошибками валидации
+            return BadRequest(ModelState); // Р’РѕР·РІСЂР°С‰Р°РµС‚ СЃС‚Р°С‚СѓСЃ 400 СЃ РѕС€РёР±РєР°РјРё РІР°Р»РёРґР°С†РёРё
         }
 
-        // Удаление обучения
+        // РЈРґР°Р»РµРЅРёРµ РѕР±СѓС‡РµРЅРёСЏ
         [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
             await _trainingRepository.DeleteTrainingAsync(id);
-            return Ok(); // Возвращает статус 200
+            return Ok(); // Р’РѕР·РІСЂР°С‰Р°РµС‚ СЃС‚Р°С‚СѓСЃ 200
         }
 
 
@@ -60,7 +60,7 @@ namespace TrainingSection.Web.Controllers
         {
             if (image != null && image.Length > 0)
             {
-                // Сохранение нового изображения в файловой системе
+                // РЎРѕС…СЂР°РЅРµРЅРёРµ РЅРѕРІРѕРіРѕ РёР·РѕР±СЂР°Р¶РµРЅРёСЏ РІ С„Р°Р№Р»РѕРІРѕР№ СЃРёСЃС‚РµРјРµ
                 var fileName = Path.GetFileName(image.FileName);
                 var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/image", fileName);
 
@@ -69,26 +69,26 @@ namespace TrainingSection.Web.Controllers
                     await image.CopyToAsync(stream);
                 }
 
-                // Проверка на существование записи для текущего шага
+                // РџСЂРѕРІРµСЂРєР° РЅР° СЃСѓС‰РµСЃС‚РІРѕРІР°РЅРёРµ Р·Р°РїРёСЃРё РґР»СЏ С‚РµРєСѓС‰РµРіРѕ С€Р°РіР°
                 var existingDetail = await _trainingRepository.GetDetailByStepAsync(trainingId, currentStep);
 
                 if (existingDetail != null)
                 {
-                    // Обновляем существующую запись
+                    // РћР±РЅРѕРІР»СЏРµРј СЃСѓС‰РµСЃС‚РІСѓСЋС‰СѓСЋ Р·Р°РїРёСЃСЊ
                     existingDetail.Image = $"/image/{fileName}";
-                    existingDetail.Text = $"Описание изображения для шага {currentStep}"; // Обновите текст, если нужно
+                    existingDetail.Text = $"РћРїРёСЃР°РЅРёРµ РёР·РѕР±СЂР°Р¶РµРЅРёСЏ РґР»СЏ С€Р°РіР° {currentStep}"; 
 
-                    await _trainingRepository.UpdateInteractiveDetailAsync(existingDetail); // Обновите метод в репозитории
+                    await _trainingRepository.UpdateInteractiveDetailAsync(existingDetail); 
                 }
                 else
                 {
-                    // Создание нового объекта Interactive_Details
+                    // РЎРѕР·РґР°РЅРёРµ РЅРѕРІРѕРіРѕ РѕР±СЉРµРєС‚Р° Interactive_Details
                     var newDetail = new Interactive_Details
                     {
                         ID_Training = trainingId,
                         Step = currentStep,
                         Image = $"/image/{fileName}",
-                        Text = $"Описание изображения для шага {currentStep}"
+                        Text = $"РћРїРёСЃР°РЅРёРµ РёР·РѕР±СЂР°Р¶РµРЅРёСЏ РґР»СЏ С€Р°РіР° {currentStep}"
                     };
 
                     await _trainingRepository.AddInteractiveDetailAsync(newDetail);
@@ -97,25 +97,47 @@ namespace TrainingSection.Web.Controllers
                 return Json(new { imagePath = $"/image/{fileName}" });
             }
 
-            return BadRequest("Изображение не загружено.");
+            return BadRequest("РР·РѕР±СЂР°Р¶РµРЅРёРµ РЅРµ Р·Р°РіСЂСѓР¶РµРЅРѕ.");
         }
-
-
 
 
         [HttpGet]
         public async Task<IActionResult> GetDetailByStep(int trainingId, int step)
         {
             var detail = await _trainingRepository.GetDetailByStepAsync(trainingId, step);
-            if (detail != null)
+
+            if (detail == null)
             {
-                return Json(new
-                {
-                    image = detail.Image,
-                    text = detail.Text
-                });
+                return NotFound();
             }
-            return Json(new { image = "", text = "" }); // Вернуть пустую строку, если детали не найдены
+
+            return Json(new
+            {
+                image = detail.Image,
+                text = detail.Text,
+                parametersId = detail.ID_EParameters // Р’РѕР·РІСЂР°С‰Р°РµРј ID_EParameters
+            });
+        }
+
+        //[HttpGet]
+        //public async Task<IActionResult> GetDetailByStep(int trainingId, int step)
+        //{
+        //    var detail = await _trainingRepository.GetDetailByStepAsync(trainingId, step);
+        //    //var parameters = await _trainingRepository.GetParametersByDetailId(detail.ID_EParameters);
+
+        //    return Json(new
+        //    {
+        //        image = detail.Image,
+        //        text = detail.Text
+        //        //parameters // Р’РѕР·РІСЂР°С‰Р°РµРј РїР°СЂР°РјРµС‚СЂС‹ РєРЅРѕРїРѕРє, РµСЃР»Рё РµСЃС‚СЊ
+        //    });
+        //}
+
+        [HttpGet]
+        public async Task<IActionResult> GetParametersByDetailId(int detailId)
+        {
+            var parameters = await _trainingRepository.GetParametersByDetailId(detailId);
+            return Json(parameters);
         }
 
         [HttpDelete]
@@ -148,10 +170,11 @@ namespace TrainingSection.Web.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SaveButtonParameters([FromBody] SaveButtonRequest request)
+        public async Task<IActionResult> SaveButtonParameters(int trainingId, int step, [FromBody] SaveButtonRequest request)
         {
             if (ModelState.IsValid)
             {
+                // РЎРѕР·РґР°РЅРёРµ РЅРѕРІРѕРіРѕ РїР°СЂР°РјРµС‚СЂР° РєРЅРѕРїРєРё
                 var parameters = new Parameters
                 {
                     Element = request.Parameters.Element,
@@ -166,13 +189,95 @@ namespace TrainingSection.Web.Controllers
                     Value = request.Parameters.Value
                 };
 
-                await _trainingRepository.AddParametersAsync(parameters);
+                // РЎРѕС…СЂР°РЅРµРЅРёРµ РїР°СЂР°РјРµС‚СЂРѕРІ РєРЅРѕРїРєРё Рё РїРѕР»СѓС‡РµРЅРёРµ РµС‘ ID
+                int parameterId = await _trainingRepository.AddParametersAsync(parameters);
+                Console.WriteLine($"Parameter ID: {parameterId}");
+
+
+                // РџСЂРѕРІРµСЂРєР° РЅР° СЃСѓС‰РµСЃС‚РІРѕРІР°РЅРёРµ Р·Р°РїРёСЃРё РґРµС‚Р°Р»РёР·Р°С†РёРё РґР»СЏ С‚РµРєСѓС‰РµРіРѕ С€Р°РіР°
+                Console.WriteLine($"TrainingId: {trainingId}, CurrentStep: {step}");
+                var existingDetail = await _trainingRepository.GetDetailByStepAsync(trainingId, step);
+                Console.WriteLine($"Existing detail found: {existingDetail != null}");
+
+                if (existingDetail != null)
+                {
+                    // Р•СЃР»Рё Р·Р°РїРёСЃСЊ СЃСѓС‰РµСЃС‚РІСѓРµС‚, РѕР±РЅРѕРІР»СЏРµРј FIELD ID_EParameters
+                    existingDetail.ID_EParameters = parameterId;
+                    await _trainingRepository.UpdateInteractiveDetailWithEParametersAsync(existingDetail); // РћР±РЅРѕРІР»СЏРµРј Р·Р°РїРёСЃСЊ
+                    Console.WriteLine("Updated existing detail.");
+                }
+                //else
+                //{
+                //    // Р•СЃР»Рё Р·Р°РїРёСЃСЊ РЅРµ СЃСѓС‰РµСЃС‚РІСѓРµС‚, СЃРѕР·РґР°РµРј РЅРѕРІСѓСЋ
+                //    var newDetail = new Interactive_Details
+                //    {
+                //        ID_Training = trainingId,
+                //        Step = step,
+                //        ID_EParameters = parameterId // РЈСЃС‚Р°РЅР°РІР»РёРІР°РµРј ID_EParameters
+                //                                     // Р”СЂСѓРіРёРµ РїРѕР»СЏ РјРѕР¶РµС‚Рµ СѓСЃС‚Р°РЅРѕРІРёС‚СЊ РїРѕ Р¶РµР»Р°РЅРёСЋ
+                //    };
+
+                //    await _trainingRepository.AddInteractiveDetailAsync(newDetail);
+                //}
 
                 return Ok();
             }
-
+            Console.WriteLine("ModelState is invalid.");
             return BadRequest(ModelState);
         }
+
+        //if (ModelState.IsValid)
+        //{
+        //    var parameters = new Parameters
+        //    {
+        //        Element = request.Parameters.Element,
+        //        Coordinates_X = request.Parameters.Coordinates_X,
+        //        Coordinates_Y = request.Parameters.Coordinates_Y,
+        //        Width = request.Parameters.Width,
+        //        Height = request.Parameters.Height,
+        //        Radius = request.Parameters.Radius,
+        //        Colour = request.Parameters.Colour,
+        //        Font_Size = request.Parameters.Font_Size,
+        //        Link = request.Parameters.Link,
+        //        Value = request.Parameters.Value
+        //    };
+
+        //    await _trainingRepository.AddParametersAsync(parameters);
+        //    int parameterId = parameters.ID;
+
+        //    // РЎРІСЏР·Р°С‚СЊ РїР°СЂР°РјРµС‚СЂС‹ СЃ Р·Р°РїРёСЃСЊСЋ Interactive_Details
+        //    var detail = await _trainingRepository.GetDetailByStepAsync(request.TrainingId, request.Step);
+        //    if (detail != null)
+        //    {
+        //        detail.ID_EParameters = parameterId; // РћР±РЅРѕРІР»СЏРµРј РїР°СЂР°РјРµС‚СЂ
+        //        await _trainingRepository.UpdateInteractiveDetailAsync(detail);
+        //    }
+        //    else
+        //    {
+        //        // РЎРѕР·РґР°С‚СЊ РЅРѕРІС‹Р№ С€Р°Рі, РµСЃР»Рё РЅСѓР¶РЅС‹Р№ РЅРµ Р±С‹Р» РЅР°Р№РґРµРЅ
+        //        var newDetail = new Interactive_Details
+        //        {
+        //            ID_Training = request.TrainingId,
+        //            Step = request.Step,
+        //            ID_EParameters = parameterId
+        //        };
+        //        await _trainingRepository.AddInteractiveDetailAsync(newDetail);
+        //    }
+
+        //    return Ok();
+        //}
+
+        //return BadRequest(ModelState);
+        //}
+
+        //[HttpPost]
+        //public async Task<IActionResult> AddDetail(Interactive_Details detail, Parameters parameters)
+        //{
+        //    // Р’С‹Р·РѕРІ РЅРѕРІРѕРіРѕ РјРµС‚РѕРґР° РґРѕР±Р°РІР»РµРЅРёСЏ РґРµС‚Р°Р»Рё Рё РїР°СЂР°РјРµС‚СЂРѕРІ
+        //    await _trainingRepository.AddInteractiveDetailWithParametersAsync(detail, parameters);
+
+        //    return Ok();
+        //}
 
     }
     
