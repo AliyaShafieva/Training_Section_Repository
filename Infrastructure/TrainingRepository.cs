@@ -1,6 +1,7 @@
 ﻿using Core;
 using Dapper;
 using System.Data;
+using System.Reflection.Metadata;
 
 namespace Infrastructure
 {
@@ -19,8 +20,12 @@ namespace Infrastructure
         Task UpdateInteractiveDetailAsync(Interactive_Details detail);
         Task<int> AddParametersAsync(Parameters parameters);
         Task<IEnumerable<Parameters>> GetParametersByDetailId(int detailId);
-        Task AddInteractiveDetailWithParametersAsync(Interactive_Details detail, Parameters parameters);
-        Task UpdateInteractiveDetailWithEParametersAsync(Interactive_Details detail);
+        
+
+        Task UpdateParametersAsync(Parameters parameters);
+        Task<Parameters> GetParametersByIdAsync(int id);
+        Task<Parameters> GetParametersByIdAndInteractiveDetailId(int id, int interactiveDetailId);
+        Task DeleteParametersAsync(int parametersId);
     }
 
     public class TrainingRepository : ITrainingRepository
@@ -105,43 +110,72 @@ namespace Infrastructure
             await _db.ExecuteAsync(sql, detail);
         }
 
-        public async Task UpdateInteractiveDetailWithEParametersAsync(Interactive_Details detail)
-        {
-            var sql = "UPDATE public.\"InteractiveDetails\" SET \"ID_EParameters\" = @ID_EParameters WHERE \"ID\" = @ID";
-            await _db.ExecuteAsync(sql, detail);
-        }
+        //public async Task UpdateInteractiveDetailWithEParametersAsync(Interactive_Details detail)
+        //{
+        //    var sql = "UPDATE public.\"InteractiveDetails\" SET \"ID_EParameters\" = @ID_EParameters WHERE \"ID\" = @ID";
+        //    await _db.ExecuteAsync(sql, detail);
+        //}
+
 
         public async Task<int> AddParametersAsync(Parameters parameters)
         {
-            var sql = "INSERT INTO public.\"Parameters\" (\"Element\", \"Coordinates_X\", \"Coordinates_Y\", \"Width\", \"Height\", \"Radius\", \"Colour\", \"Font_Size\", \"Link\", \"Value\") VALUES (@Element, @Coordinates_X, @Coordinates_Y, @Width, @Height, @Radius, @Colour, @Font_Size, @Link, @Value) RETURNING \"ID\"";
+            var sql = @"
+            INSERT INTO public.""Parameters"" 
+                (""Element"", ""Coordinates_X"", ""Coordinates_Y"", ""Width"", ""Height"", ""Radius"", ""Colour"", ""Font_Size"", ""Link"", ""Value"", ""ID_InteractiveDetails"") 
+            VALUES 
+                (@Element, @Coordinates_X, @Coordinates_Y, @Width, @Height, @Radius, @Colour, @Font_Size, @Link, @Value, @ID_InteractiveDetails) 
+                 RETURNING ""ID""";
+
             return await _db.ExecuteScalarAsync<int>(sql, parameters);
         }
 
+        //public async Task<int> AddParametersAsync(Parameters parameters)
+        //{
+        //    var sql = "INSERT INTO public.\"Parameters\" (\"Element\", \"Coordinates_X\", \"Coordinates_Y\", \"Width\", \"Height\", \"Radius\", \"Colour\", \"Font_Size\", \"Link\", \"Value\") VALUES (@Element, @Coordinates_X, @Coordinates_Y, @Width, @Height, @Radius, @Colour, @Font_Size, @Link, @Value) RETURNING \"ID\"";
+        //    return await _db.ExecuteScalarAsync<int>(sql, parameters);
+        //}
+
         public async Task<IEnumerable<Parameters>> GetParametersByDetailId(int detailId)
         {
-            var sql = "SELECT * FROM public.\"Parameters\" WHERE \"ID\" = @DetailId";
+            var sql = "SELECT * FROM public.\"Parameters\" WHERE \"ID_InteractiveDetails\" = @DetailId";
             return await _db.QueryAsync<Parameters>(sql, new { DetailId = detailId });
         }
 
-        public async Task AddInteractiveDetailWithParametersAsync(Interactive_Details detail, Parameters parameters)
+        public async Task UpdateParametersAsync(Parameters parameters)
         {
-            using var transaction = _db.BeginTransaction();
-            try
-            {
-                // Сначала добавьте параметры и получите ID
-                detail.ID_EParameters = await AddParametersAsync(parameters); // Сохранение параметров и сохранение ID
+            var sql = @"
+            UPDATE public.""Parameters""
+            SET ""Element"" = @Element,
+                ""Coordinates_Y"" = @Coordinates_Y,
+                ""Coordinates_X"" = @Coordinates_X,
+                ""Width"" = @Width,
+                ""Height"" = @Height,
+                ""Radius"" = @Radius,
+                ""Colour"" = @Colour,
+                ""Font_Size"" = @Font_Size,
+                ""Link"" = @Link,
+                ""Value"" = @Value
+            WHERE ""ID"" = @ID"; 
 
-                // Затем добавьте деталь с установленным ID_EParameters
-                var sql = "INSERT INTO public.\"InteractiveDetails\" (\"ID_Training\", \"Step\", \"Image\", \"Text\", \"ID_EParameters\") VALUES (@ID_Training, @Step, @Image, @Text, @ID_EParameters)";
-                await _db.ExecuteAsync(sql, detail, transaction);
+            await _db.ExecuteAsync(sql, parameters);
+        }
 
-                transaction.Commit();
-            }
-            catch
-            {
-                transaction.Rollback();
-                throw;
-            }
+        public async Task<Parameters> GetParametersByIdAsync(int id)
+        {
+            const string sql = "SELECT * FROM public.\"Parameters\" WHERE \"ID\" = @ID";
+            return await _db.QueryFirstOrDefaultAsync<Parameters>(sql, new { ID = id });
+        }
+
+        public async Task<Parameters> GetParametersByIdAndInteractiveDetailId(int id, int interactiveDetailId)
+        {
+            var sql = "SELECT * FROM public.\"Parameters\" WHERE \"ID\" = @ID AND \"ID_InteractiveDetails\" = @ID_InteractiveDetails";
+            return await _db.QueryFirstOrDefaultAsync<Parameters>(sql, new { Id = id, ID_InteractiveDetails = interactiveDetailId });
+        }
+
+        public async Task DeleteParametersAsync(int parametersId)
+        {
+            var sql = "DELETE FROM public.\"Parameters\" WHERE \"ID\" = @ID";
+            await _db.ExecuteAsync(sql, new { ID = parametersId });
         }
     }
 

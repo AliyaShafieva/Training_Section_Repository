@@ -13,5 +13,6 @@
         public int Font_Size { get; set; }
         public string Link { get; set; }
         public string Value { get; set; }
+        public int ID_InteractiveDetails { get; set; }
     }
 }

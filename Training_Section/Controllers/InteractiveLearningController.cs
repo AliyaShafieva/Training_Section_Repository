@@ -35,7 +35,8 @@ namespace TrainingSection.Web.Controllers
             var currentDetail = await _trainingRepository.GetDetailByStepAsync(training.ID, currentStep);
 
             // Получите параметры для текущей детали
-            var parameters = await _trainingRepository.GetParametersByDetailId(currentDetail.ID_EParameters);
+            var parameters = await _trainingRepository.GetParametersByDetailId(currentDetail.ID);
+
 
             var viewModel = new InteractiveDetailsViewModel
             {

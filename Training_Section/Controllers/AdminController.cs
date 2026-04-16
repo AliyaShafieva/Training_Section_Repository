@@ -101,6 +101,26 @@ namespace TrainingSection.Web.Controllers
         }
 
 
+        [HttpPost]
+        public async Task<IActionResult> UpdateDetailText(int trainingId, int step, string text)
+        {
+            // Проверяем, существует ли запись для текущего шага
+            var existingDetail = await _trainingRepository.GetDetailByStepAsync(trainingId, step);
+
+            if (existingDetail == null)
+            {
+                return NotFound();
+            }
+
+            // Обновляем текст
+            existingDetail.Text = text;
+
+            // Сохраняем изменения в базе данных
+            await _trainingRepository.UpdateInteractiveDetailAsync(existingDetail);
+
+            return Ok();
+        }
+
         [HttpGet]
         public async Task<IActionResult> GetDetailByStep(int trainingId, int step)
         {
@@ -115,7 +135,7 @@ namespace TrainingSection.Web.Controllers
             {
                 image = detail.Image,
                 text = detail.Text,
-                parametersId = detail.ID_EParameters // Возвращаем ID_EParameters
+               /* parametersId = detail.ID_EParameters*/ // Возвращаем ID_EParameters
             });
         }
 
@@ -169,116 +189,99 @@ namespace TrainingSection.Web.Controllers
             return Json(details);
         }
 
+
         [HttpPost]
-        public async Task<IActionResult> SaveButtonParameters(int trainingId, int step, [FromBody] SaveButtonRequest request)
+        public async Task<IActionResult> SaveButtonParameters(int trainingId, int step, int buttonId, [FromBody] SaveButtonRequest request)
         {
             if (ModelState.IsValid)
             {
-                // Создание нового параметра кнопки
-                var parameters = new Parameters
-                {
-                    Element = request.Parameters.Element,
-                    Coordinates_X = request.Parameters.Coordinates_X,
-                    Coordinates_Y = request.Parameters.Coordinates_Y,
-                    Width = request.Parameters.Width,
-                    Height = request.Parameters.Height,
-                    Radius = request.Parameters.Radius,
-                    Colour = request.Parameters.Colour,
-                    Font_Size = request.Parameters.Font_Size,
-                    Link = request.Parameters.Link,
-                    Value = request.Parameters.Value
-                };
-
-                // Сохранение параметров кнопки и получение её ID
-                int parameterId = await _trainingRepository.AddParametersAsync(parameters);
-                Console.WriteLine($"Parameter ID: {parameterId}");
-
-
                 // Проверка на существование записи детализации для текущего шага
-                Console.WriteLine($"TrainingId: {trainingId}, CurrentStep: {step}");
                 var existingDetail = await _trainingRepository.GetDetailByStepAsync(trainingId, step);
-                Console.WriteLine($"Existing detail found: {existingDetail != null}");
 
                 if (existingDetail != null)
                 {
-                    // Если запись существует, обновляем FIELD ID_EParameters
-                    existingDetail.ID_EParameters = parameterId;
-                    await _trainingRepository.UpdateInteractiveDetailWithEParametersAsync(existingDetail); // Обновляем запись
-                    Console.WriteLine("Updated existing detail.");
-                }
-                //else
-                //{
-                //    // Если запись не существует, создаем новую
-                //    var newDetail = new Interactive_Details
-                //    {
-                //        ID_Training = trainingId,
-                //        Step = step,
-                //        ID_EParameters = parameterId // Устанавливаем ID_EParameters
-                //                                     // Другие поля можете установить по желанию
-                //    };
+                    // Для обновления или создания нового параметра кнопки
+                    if (buttonId > 0) // Если buttonId больше 0, то мы обновляем существующий параметр
+                    {
+                        // Проверка на существование параметров кнопки
+                        var existingParameters = await _trainingRepository.GetParametersByIdAndInteractiveDetailId(buttonId, existingDetail.ID);
+                        Console.WriteLine($"Request Parameters: ID={buttonId}, Step={step}, TrainingId={trainingId}");
 
-                //    await _trainingRepository.AddInteractiveDetailAsync(newDetail);
-                //}
+                        if (existingParameters != null)
+                        {
+                            // Обновление существующего параметра кнопки
+                            existingParameters.Coordinates_X = request.Parameters.Coordinates_X;
+                            existingParameters.Coordinates_Y = request.Parameters.Coordinates_Y;
+                            existingParameters.Width = request.Parameters.Width;
+                            existingParameters.Height = request.Parameters.Height;
+                            existingParameters.Radius = request.Parameters.Radius;
+                            existingParameters.Colour = request.Parameters.Colour;
+                            existingParameters.Font_Size = request.Parameters.Font_Size;
+                            existingParameters.Link = request.Parameters.Link;
+                            existingParameters.Value = request.Parameters.Value;
+
+                            // Сохранение изменений
+                            await _trainingRepository.UpdateParametersAsync(existingParameters);
+                            Console.WriteLine("Button parameters updated successfully.");
+                        }
+                        else
+                        {
+                            return NotFound("Parameters not found for the specified button.");
+                        }
+                    }
+                    else // Если buttonId == 0, создаем новый параметр
+                    {
+                        var newParameters = new Parameters
+                        {
+                            Element = request.Parameters.Element,
+                            Coordinates_X = request.Parameters.Coordinates_X,
+                            Coordinates_Y = request.Parameters.Coordinates_Y,
+                            Width = request.Parameters.Width,
+                            Height = request.Parameters.Height,
+                            Radius = request.Parameters.Radius,
+                            Colour = request.Parameters.Colour,
+                            Font_Size = request.Parameters.Font_Size,
+                            Link = request.Parameters.Link,
+                            Value = request.Parameters.Value,
+                            ID_InteractiveDetails = existingDetail.ID // Сохраняем ID шага
+                        };
+
+                        // Сохранение нового параметра кнопки
+                        await _trainingRepository.AddParametersAsync(newParameters);
+                        Console.WriteLine("Button parameters saved successfully.");
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("Interactive detail not found for the provided step.");
+                    return NotFound("Interactive detail not found.");
+                }
 
                 return Ok();
             }
-            Console.WriteLine("ModelState is invalid.");
             return BadRequest(ModelState);
         }
 
-        //if (ModelState.IsValid)
-        //{
-        //    var parameters = new Parameters
-        //    {
-        //        Element = request.Parameters.Element,
-        //        Coordinates_X = request.Parameters.Coordinates_X,
-        //        Coordinates_Y = request.Parameters.Coordinates_Y,
-        //        Width = request.Parameters.Width,
-        //        Height = request.Parameters.Height,
-        //        Radius = request.Parameters.Radius,
-        //        Colour = request.Parameters.Colour,
-        //        Font_Size = request.Parameters.Font_Size,
-        //        Link = request.Parameters.Link,
-        //        Value = request.Parameters.Value
-        //    };
 
-        //    await _trainingRepository.AddParametersAsync(parameters);
-        //    int parameterId = parameters.ID;
+        [HttpDelete]
+        public async Task<IActionResult> DeleteButton(int elementId)
+        {
+            // Получаем кнопку по ID
+            Console.WriteLine($"Запрос на удаление элемента с ID: {elementId}");
+            var element = await _trainingRepository.GetParametersByIdAsync(elementId);
+            if (element == null)
+            {
+                Console.WriteLine($"Элемент с ID {elementId} не найден.");
+                return NotFound(); // Если кнопка не найдена, возвращаем 404
+            }
 
-        //    // Связать параметры с записью Interactive_Details
-        //    var detail = await _trainingRepository.GetDetailByStepAsync(request.TrainingId, request.Step);
-        //    if (detail != null)
-        //    {
-        //        detail.ID_EParameters = parameterId; // Обновляем параметр
-        //        await _trainingRepository.UpdateInteractiveDetailAsync(detail);
-        //    }
-        //    else
-        //    {
-        //        // Создать новый шаг, если нужный не был найден
-        //        var newDetail = new Interactive_Details
-        //        {
-        //            ID_Training = request.TrainingId,
-        //            Step = request.Step,
-        //            ID_EParameters = parameterId
-        //        };
-        //        await _trainingRepository.AddInteractiveDetailAsync(newDetail);
-        //    }
+            // Удаляем кнопку
+            await _trainingRepository.DeleteParametersAsync(elementId);
+            Console.WriteLine($"Элемент с ID {elementId} успешно удален.");
 
-        //    return Ok();
-        //}
 
-        //return BadRequest(ModelState);
-        //}
-
-        //[HttpPost]
-        //public async Task<IActionResult> AddDetail(Interactive_Details detail, Parameters parameters)
-        //{
-        //    // Вызов нового метода добавления детали и параметров
-        //    await _trainingRepository.AddInteractiveDetailWithParametersAsync(detail, parameters);
-
-        //    return Ok();
-        //}
-
+            return Ok(); // Возвращаем 200 OK при успешном удалении
+        }
     }
     
 }

@@ -266,12 +266,12 @@ header {
     z-index: 1000; /* уровень наложения, чтобы кнопка была поверх других элементов */
 }
 .site-button {
-    background-color: #42a9ff;
+/*    background-color: #42a9ff;*/
     color: white;
-    font-size: 23px;
-    padding-inline: 69px;
+    /*font-size: 23px;*/
+    /*padding-inline: 69px;*/
     font-weight: bold;
-    border-radius: 10px;
+  /*  border-radius: 10px;*/
 }
 .site-button:hover {
     color: white;
@@ -349,3 +349,30 @@ header {
     background-color: #ccc; /* Цвет линии */
     margin: 10px 0; /* Отступы сверху и снизу */
 }
+
+.btn-addbutton {
+    min-width: 10px; /* Минимальная ширина кнопки */
+    min-height: 10px; /* Минимальная высота кнопки */
+    border: none; /* Убираем рамку */
+}
+
+.context-menu {
+    background-color: white;
+    border: 1px solid #ccc;
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+    .context-menu ul {
+        list-style-type: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .context-menu li {
+        padding: 10px 15px;
+        cursor: pointer;
+    }
+
+        .context-menu li:hover {
+            background-color: #f0f0f0;
+        }

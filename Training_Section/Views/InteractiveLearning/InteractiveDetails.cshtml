@@ -43,23 +43,26 @@
 <div class="interactive-details-container">
     <div id="currentDetailCard" class="interactive-detail-card">
         <img id="currentImage" src="@Model.CurrentDetail?.Image" alt="Image for current step" class="interactive-detail-image" />
-        <p id="currentText">@Model.CurrentDetail?.Text ?? "Шаг @Model.CurrentStep"</p>
-
+        <p id="currentText" class="editable-text" onclick="editText(event)">
+            @Model.CurrentDetail?.Text ?? "Шаг @Model.CurrentStep"
+        </p>
+      
+        
         <!-- Вставляем кнопки, используя параметры из модели -->
         @if (Model.Parameters != null && Model.Parameters.Any())
         {
             foreach (var param in Model.Parameters)
             {
-                <button style="position: absolute;
+                <button class="btn site-button" style="position: absolute;
                                left: @(param.Coordinates_Y - (param.Width / 2))px;
                                top: @(param.Coordinates_X - (param.Height / 2))px;
                                width: @(param.Width)px;
                                height: @(param.Height)px;
                                border-radius: @(param.Radius)px;
                                background-color: @(param.Colour);
-                               font-size: @(param.Font_Size)px;">
-                               
-                    @* @param.Element; *@
+                               font-size: @(param.Font_Size)px;"
+                        data-id="@param.ID"
+                        oncontextmenu="showContextMenu(event, this);">
                     @param.Value
                 </button>
             }
@@ -76,8 +79,18 @@
 <input type="hidden" id="trainingId" value="@Model.Training.ID" />
 <input type="hidden" id="currentStep" value="@Model.CurrentStep" />
 
+
+<!-- Контекстное меню -->
+<div id="contextMenu" class="context-menu" style="display: none; position: absolute; z-index: 1000;">
+    <ul>
+        <li id="editButtonOption">Редактировать</li>
+        <li id="deleteButtonOption">Удалить</li>
+    </ul>
+</div>
+
+
 <script type="text/javascript"> // скрипт для вкладок бокового меню
-     document.getElementById('tabSteps').onclick = function () {
+    document.getElementById('tabSteps').onclick = function () {
         document.getElementById('stepsContainer').style.display = 'block';
         document.getElementById('elementsContainer').style.display = 'none';
         this.classList.add('active');
@@ -91,10 +104,60 @@
         document.getElementById('tabSteps').classList.remove('active');
     };
 
-    // Активируем вкладку "Шаги" по умолчанию
+    // Активирует вкладку "Шаги" по умолчанию
     document.getElementById('tabSteps').click();
+
 </script>
 
+<script type="text/javascript"> // скрипт для управления контекстным меню
+
+    let contextMenuButton = null; // Другая переменная для хранения кнопки контекстного меню
+
+    // Показ контекстного меню
+    function showContextMenu(event, button) {
+        event.preventDefault(); // Отменяем стандартное контекстное меню
+        contextMenuButton = button;  // Устанавливаем текущую кнопку
+
+           console.log("Context Menu Button:", button);
+       console.log("Button dataset:", button.dataset);
+
+           // Проверяем, задан ли data-id у кнопки
+       const buttonId = button.dataset.id;
+       if (!buttonId) {
+           console.error("Button ID not found in context menu");
+           return; // Выходим, если ID не найден
+       }
+        const contextMenu = document.getElementById('contextMenu');
+        contextMenu.style.display = 'block';
+        contextMenu.style.left = event.pageX + 'px';
+        contextMenu.style.top = event.pageY + 'px';
+    }
+
+    // Скрытие контекстного меню
+    function hideContextMenu() {
+        const contextMenu = document.getElementById('contextMenu');
+        contextMenu.style.display = 'none';
+    }
+
+    // Обработчики для пунктов контекстного меню
+       document.getElementById('editButtonOption').onclick = function() {
+           // Вызываем функцию редактирования для текущей кнопки
+              editButton(contextMenuButton); 
+           hideContextMenu();
+       };
+
+       document.getElementById('deleteButtonOption').onclick = function() {
+           if (contextMenuButton) {
+               deleteButton(contextMenuButton);
+               hideContextMenu(); // Скрываем контекстное меню
+           } else {
+               console.error("Button not found for deletion.");
+           }
+       };
+
+    // Добавляем обработчик для скрытия меню при клике на другое место
+    document.addEventListener('click', hideContextMenu);
+</script>
 
 <script type="text/javascript"> // скрипты для кнопок с элементами
     let isDragging = false;
@@ -127,17 +190,17 @@
                     // Устанавливаем новое положение
                     element.style.left = newX + 'px';
                     element.style.top = newY + 'px';
-                    element.style.position = 'absolute'; // Убедитесь, что элемент позиционируется
+                    element.style.position = 'absolute';
                 }
             };
 
             document.onmouseup = function() {
                 isDragging = false;
-                document.onmousemove = null; // Убираем обработчик для перемещения
-                document.onmouseup = null; // Убираем обработчик для отжатия кнопки
+                document.onmousemove = null; 
+                document.onmouseup = null; 
             };
 
-            event.preventDefault(); // Предотвращаем выделение текста и другие действия по умолчанию
+            event.preventDefault(); 
         };
     }
 
@@ -147,12 +210,12 @@
         resizeHandle.style.height = '10px';
         resizeHandle.style.background = 'blue';
         resizeHandle.style.cursor = 'nwse-resize';
-        resizeHandle.style.position = 'absolute'; // Обязательно для работы ручки изменения размера
+        resizeHandle.style.position = 'absolute'; 
         resizeHandle.style.right = '0';
         resizeHandle.style.bottom = '0';
         resizeHandle.style.zIndex = '100';
 
-        element.style.position = 'absolute'; // Позиционируем кнопку абсолютно
+        element.style.position = 'absolute';
         element.appendChild(resizeHandle);
 
         resizeHandle.onmousedown = function(event) {
@@ -165,11 +228,16 @@
 
             document.onmousemove = function(event) {
                 if (isResizing) {
-                    const newWidth = Math.max(50, startWidth + (event.clientX - startX));
-                    const newHeight = Math.max(20, startHeight + (event.clientY - startY));
+                    const newWidth = Math.max(5, startWidth + (event.clientX - startX));
+                    const newHeight = Math.max(5, startHeight + (event.clientY - startY));
 
                     element.style.width = newWidth + 'px';
                     element.style.height = newHeight + 'px';
+
+                       // Изменяем размер текста в зависимости от высоты кнопки (уменьшим к минимальному размеру)
+                   const fontSize = Math.max(5, newHeight * 0.5); // Минимальный размер шрифта 5px
+                   element.style.fontSize = fontSize + 'px';
+                   // element.innerText = element.innerText; // Обновление текста, чтобы он корректно отобразился
                 }
             };
 
@@ -182,7 +250,29 @@
             event.preventDefault();
         };
     }
+    function editButton(button) {
+       currentButton = button;
 
+            // Получаем ID текущей кнопки
+       const buttonId = button.dataset.id;
+
+       // Проверяем, получен ли ID
+       if (buttonId) {
+           console.log("Current button ID:", buttonId);
+           currentButton.dataset.id = buttonId; // Установка ID в текущую кнопку
+       } else {
+           console.error("Button ID not found");
+       }
+
+       currentButton.dataset.id = button.dataset.id;
+       currentButton.style.transform = 'translate(-50%, -50%)'; // Центрирование
+
+       updateRadius(); // Обновляем радиус
+       updateColor(); // Обновляем цвет
+
+       makeDraggable(currentButton);
+       makeResizable(currentButton);
+    }
 
     function addButton() {
         const newButton = document.createElement('button');
@@ -192,7 +282,10 @@
         newButton.style.left = '50%';
         newButton.style.top = '50%';
         newButton.style.transform = 'translate(-50%, -50%)';
-        newButton.style.zIndex = '10'; // Помещаем кнопку поверх изображения
+        newButton.style.backgroundColor = '#42a9ff';
+        newButton.style.zIndex = '10';
+
+        newButton.dataset.id = '0';
 
         const currentDetailCard = document.getElementById('currentDetailCard');
         currentDetailCard.appendChild(newButton); // Добавляем кнопку в карточку
@@ -245,8 +338,8 @@
         const textField = document.createElement('input');
         textField.type = 'text';
         textField.placeholder = 'Текстовое поле';
-        textField.style.width = '100%'; // Занимает всю ширину родителя
-        textField.style.height = '100%'; // Занимает всю высоту родителя
+        textField.style.width = '100%'; 
+        textField.style.height = '100%';
         textField.style.boxSizing = 'border-box'; 
 
         newTextField.appendChild(textField);
@@ -268,23 +361,26 @@
         const trainingId = document.getElementById('trainingId').value;
         const currentStep = document.getElementById('currentStep').value;
 
-          const coordinatesX = currentButton.offsetTop;
-          const coordinatesY = currentButton.offsetLeft;
+        const buttonId = currentButton ? parseInt(currentButton.dataset.id) || 0 : 0;
+
+        const coordinatesX = currentButton.offsetTop;
+        const coordinatesY = currentButton.offsetLeft;
         const width = currentButton.offsetWidth;
         const height = currentButton.offsetHeight;
         const radius = document.getElementById('radiusRange').value;
         const color = document.getElementById('colorPicker').value;
-        const fontSize = 14; 
+        const fontSize = parseInt(window.getComputedStyle(currentButton).fontSize);
         const link = ''; 
         const value = currentButton.innerText;
         
 
-           if (!currentButton) {
-               alert("Пожалуйста, создайте кнопку перед сохранением.");
-               return;
-           }
+        if (!currentButton) {
+            alert("Пожалуйста, создайте кнопку перед сохранением.");
+            return;
+        }
 
         const parameters = {
+              ID: buttonId, // Добавьте это
             Element: "button",
             Coordinates_X: coordinatesX,
             Coordinates_Y: coordinatesY,
@@ -298,7 +394,7 @@
         };
 
         try {
-              const response = await fetch(`/Admin/SaveButtonParameters?trainingId=${trainingId}&step=${currentStep}`, {
+              const response = await fetch(`/Admin/SaveButtonParameters?trainingId=${trainingId}&step=${currentStep}&buttonId=${buttonId}`, {
               method: 'POST',
               headers: {
                   'Content-Type': 'application/json'
@@ -317,42 +413,121 @@
     };
 </script>
 
-@* <script type="text/javascript"> // Скрипт для добавления картинки
-    const uploadButton = document.getElementById('uploadButton');
-    uploadButton.onclick = async function () {
-        const fileInput = document.getElementById('imageInput');
-        const file = fileInput.files[0];
-        const trainingId = document.getElementById('trainingId').value;
-        const currentStep = document.getElementById('currentStep').value; 
+<script>
+    async function deleteButton(contextMenuButton) {
+        // Получаем ID текущей кнопки
+        const buttonId = contextMenuButton.dataset.id;
 
-        if (!file) {
-            alert('Пожалуйста, выберите изображение.');
-            return;
+        // Проверяем, получен ли ID
+        if (buttonId) {
+            const confirmed = confirm("Вы уверены, что хотите удалить эту кнопку?");
+            if (confirmed) {
+                try {
+                    const response = await fetch(`/Admin/DeleteButton?elementId=${buttonId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (response.ok) {
+                        alert("Кнопка удалена успешно!");
+                        contextMenuButton.remove(); // Удаляем кнопку из DOM
+                    } else {
+                        alert("Ошибка при удалении кнопки.");
+                    }
+                } catch (error) {
+                    console.error('Ошибка:', error);
+                }
+            }
+        } else {
+            console.error("Button ID not found for deletion.");
         }
+    }
+</script>
 
-        const formData = new FormData();
-        formData.append('image', file);
-        formData.append('trainingId', trainingId);
-        formData.append('currentStep', currentStep);
+<script>
+    let isEditing = false; // Переменная для отслеживания статуса редактирования
 
-        try {
-            const response = await fetch('/Admin/UploadImage', {
+    function editText(event) {
+        if (isEditing) return; // Если мы уже редактируем, игнорируем клики
+
+        const currentTextElement = document.getElementById('currentText');
+        const currentText = currentTextElement.innerText; // Сохраняем оригинальный текст
+
+        // Создаем поле ввода для редактирования текста
+        const textInput = document.createElement('textarea');
+        textInput.value = currentText;
+        textInput.rows = 4;
+        textInput.style.width = '100%';
+
+        // Заменяем текущий текст на поле ввода
+        currentTextElement.innerHTML = ''; // Очищаем текущее содержимое
+        currentTextElement.appendChild(textInput); // Добавляем поле ввода
+
+        // Создаем кнопку для сохранения изменений
+        const saveButton = document.createElement('button');
+        saveButton.innerText = 'Сохранить';
+        saveButton.className = 'btn btn-success'; // Применяем стили
+
+        // Обработчик для кнопки "Сохранить"
+        saveButton.onclick = function () {
+            const updatedText = textInput.value;
+
+            if (!updatedText) {
+                alert("Пожалуйста, введите текст.");
+                return;
+            }
+
+            const trainingId = document.getElementById('trainingId').value;
+            const currentStep = document.getElementById('currentStep').value;
+
+            // Используем fetch с параметрами в URL
+            fetch(`/Admin/UpdateDetailText?trainingId=${trainingId}&step=${currentStep}&text=${encodeURIComponent(updatedText)}`, {
                 method: 'POST',
-                body: formData
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+            })
+            .then(response => {
+                if (response.ok) {
+                    currentTextElement.innerText = updatedText; // Обновляем текст на странице
+                } else {
+                    alert("Ошибка при обновлении текста.");
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка при обновлении текста:', error);
             });
 
-            if (response.ok) {
-                const result = await response.json();
-                document.getElementById('uploadMessage').textContent = 'Изображение загружено: ' + result.imagePath;
-                location.reload();
-            } else {
-                alert('Ошибка загрузки изображения.');
-            }
-        } catch (error) {
-            console.error('Ошибка:', error);
-        }
-    };
-</script>  *@
+            // Удаляем поле ввода и кнопки
+            cleanupEditing(currentTextElement, textInput, saveButton, cancelButton);
+        };
+
+        // Создаем кнопку для отмены редактирования
+        const cancelButton = document.createElement('button');
+        cancelButton.innerText = 'Отменить';
+        cancelButton.className = 'btn btn-danger'; // Применяем стили
+        cancelButton.onclick = function () {
+            currentTextElement.innerText = currentText; // Восстанавливаем оригинальный текст
+            cleanupEditing(currentTextElement, textInput, saveButton, cancelButton);
+        };
+
+        // Устанавливаем статус редактирования
+        isEditing = true;
+
+        // Добавляем кнопки к элементу
+        currentTextElement.appendChild(saveButton);
+        currentTextElement.appendChild(cancelButton);
+    }
+
+    function cleanupEditing(currentTextElement, textInput, saveButton, cancelButton) {
+        currentTextElement.removeChild(textInput);
+        currentTextElement.removeChild(saveButton);
+        currentTextElement.removeChild(cancelButton);
+        isEditing = false; // Сбрасываем статус редактирования
+    }
+</script>
 
 <script> // скрипт для шагов
     let currentStep = @Model.CurrentStep;
@@ -411,89 +586,10 @@
     }
 
     function selectStep(step) {
-        // const trainingId = document.getElementById('trainingId').value; // Получаем ID тренинга
-       // window.location.href = `/InteractiveLearning/InteractiveDetails?id=${trainingId}&step=${step}`;
        currentStep = step; // Обновляем текущий шаг
        document.getElementById('currentStep').value = currentStep; // Сохраняем его в скрытое поле
        const trainingId = document.getElementById('trainingId').value; // Получаем ID тренинга
        window.location.href = `/InteractiveLearning/InteractiveDetails?id=${trainingId}&step=${step}`;
-       // loadCurrentDetail(); // Загружаем детали для текущего шага
-    }
-
-    // function loadCurrentDetail() {
-    //     const trainingId = document.getElementById('trainingId').value;
-
-    //     fetch(`/GetDetailByStep?trainingId=${trainingId}&step=${currentStep}`)
-    //         .then(response => response.json())
-    //         .then(data => {
-    //             console.log('Полученные данные:', data); // Для отладки
-    //             if (data.image) {
-    //                 document.getElementById('currentImage').src = data.image; // Устанавливаем изображение
-    //                 document.getElementById('currentText').innerText = data.text || 'Шаг ' + currentStep;
-    //             } else {
-    //                 document.getElementById('currentImage').src = ''; // Очищаем, если нет картинки
-    //                 document.getElementById('currentText').innerText = 'Шаг ' + currentStep;
-    //             }
-    //         })
-    //         .catch(error => {
-    //             console.error('Ошибка при загрузке деталей шага:', error);
-    //         });
-    // }
-    function loadCurrentDetail() {
-       const trainingId = document.getElementById('trainingId').value;
-
-       fetch(`/Admin/GetDetailByStep?trainingId=${trainingId}&step=${currentStep}`)
-           .then(response => response.json())
-           .then(data => {
-               if (data.image) {
-                   document.getElementById('currentImage').src = data.image;
-                   document.getElementById('currentText').innerText = data.text || 'Шаг ' + currentStep;
-
-                   // Загрузка параметров кнопки по ID_EParameters
-                   loadParameters(data.parametersId); // Загрузка параметров кнопок
-               }
-           })
-           .catch(error => {
-               console.error('Ошибка при загрузке деталей шага:', error);
-           });
-    }
-
-    // Метод для загрузки параметров по ID
-    function loadParameters(detailId) {
-          fetch(`/Admin/GetParametersByDetailId?detailId=${detailId}`)
-           .then(response => response.json())
-           .then(parameters => {
-               const currentDetailCard = document.getElementById('currentDetailCard');
-               currentDetailCard.innerHTML = ''; // Очищаем предыдущие кнопки
-
-                  console.log("Полученные параметры:", parameters); // Отладка
-
-               // Показать кнопку, если параметры существуют
-               if (parameters && parameters.length > 0) {
-                   parameters.forEach(param => {
-                       const button = document.createElement('button');
-                       button.innerText = param.Element;
-                       button.style.position = 'absolute';
-                          button.style.left = `${Math.max(0, Math.min(parameters.Coordinates_X, currentDetailCard.offsetWidth - parameters.Width))}px`;
-                          button.style.top = `${Math.max(0, Math.min(parameters.Coordinates_Y, currentDetailCard.offsetHeight - parameters.Height))}px`;
-                       button.style.width = `${param.Width}px`;
-                       button.style.height = `${param.Height}px`;
-                       button.style.borderRadius = `${param.Radius}px`;
-                       button.style.backgroundColor = param.Colour;
-                       button.style.fontSize = `${param.Font_Size}px`;
-                       button.style.zIndex = '100';
-                          button.style.display = "inline-block"; // Добавлено
-                       button.style.opacity = "1"; // Добавлено
-                       makeDraggable(button);
-                       makeResizable(button);
-
-                       currentDetailCard.appendChild(button);
-                   });
-               }
-           })
-           .catch(error => {
-               console.error('Ошибка при загрузке параметров:', error);
-           });
     }
 
     function deleteStep(detailId) {
@@ -539,31 +635,5 @@
             });
     }
 
-    // function deleteStep(stepId) {
-    //     if (confirm("Вы уверены, что хотите удалить этот шаг?")) {
-    //         fetch(`/YourController/DeleteStep`, {
-    //             method: 'POST',
-    //             headers: {
-    //                 'Content-Type': 'application/json'
-    //             },
-    //             body: JSON.stringify({ id: stepId })
-    //         })
-    //         .then(response => {
-    //             if (response.ok) {
-    //                 // Удаляем шаг из списка на клиенте
-    //                 const stepList = document.getElementById('stepList');
-    //                 const stepItem = document.querySelector(`li button[onclick="deleteStep(${stepId})"]`).parentElement;
-    //                 stepList.removeChild(stepItem);
-    //                 alert("Шаг успешно удалён.");
-    //             } else {
-    //                 alert("Ошибка при удалении шага.");
-    //             }
-    //         })
-    //         .catch(error => {
-    //             console.error("Ошибка:", error);
-    //             alert("Ошибка при удалении шага.");
-    //         });
-    //     }
-    // }
 
 </script>
