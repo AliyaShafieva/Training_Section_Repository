@@ -26,6 +26,7 @@ namespace Infrastructure
         Task<Parameters> GetParametersByIdAsync(int id);
         Task<Parameters> GetParametersByIdAndInteractiveDetailId(int id, int interactiveDetailId);
         Task DeleteParametersAsync(int parametersId);
+        Task DeleteParametersByInteractiveDetailsIdAsync(int interactiveDetailsId);
     }
 
     public class TrainingRepository : ITrainingRepository
@@ -176,6 +177,12 @@ namespace Infrastructure
         {
             var sql = "DELETE FROM public.\"Parameters\" WHERE \"ID\" = @ID";
             await _db.ExecuteAsync(sql, new { ID = parametersId });
+        }
+
+        public async Task DeleteParametersByInteractiveDetailsIdAsync(int interactiveDetailsId)
+        {
+            var sql = "DELETE FROM public.\"Parameters\" WHERE \"ID_InteractiveDetails\" = @InteractiveDetailsId";
+            await _db.ExecuteAsync(sql, new { InteractiveDetailsId = interactiveDetailsId });
         }
     }
 

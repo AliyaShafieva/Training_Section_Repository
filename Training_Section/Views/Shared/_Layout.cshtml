@@ -1,6 +1,7 @@
 ﻿﻿@{
     var isInteractive = ViewData["CurrentController"]?.ToString() == "InteractiveLearning";
     var isAdmin = ViewData["CurrentController"]?.ToString() == "Admin";
+    var isAdminMode = ViewData["IsAdminMode"] != null && (bool)ViewData["IsAdminMode"];
 }
 
 <!DOCTYPE html>
@@ -37,6 +38,13 @@
                             <a class="nav-link @(isAdmin ? "text-primary" : "text-dark")" asp-area="" asp-controller="Admin" asp-action="Index">Администратор</a>
                         </li>
                     </ul>
+                    <!-- Переключатель режима -->
+                    <div class="mode-toggle">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="modeToggle" />
+                            <span class="switch"></span>
+                        </label>
+                    </div>
                 </div>
             </div>
         </nav>
@@ -55,6 +63,51 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script>
+               // Переключение между режимами
+        document.getElementById('modeToggle').addEventListener('change', () => {
+            const isAdminMode = document.getElementById('modeToggle').checked;
+            localStorage.setItem('mode', isAdminMode ? 'admin' : 'user');
+
+            if (isAdminMode) {
+                // Если переключение на администратора, показываем боковое меню и все элементы
+                document.getElementById('sidebarMenu').style.display = 'block';
+                document.querySelector('.image-upload-container').style.display = 'block'; // Показываем контейнер загрузки изображений
+                const buttons = document.querySelectorAll('.interactive-detail-card .site-button');
+                buttons.forEach(button => {
+                    button.style.display = 'block'; // Показываем кнопки
+                    button.disabled = false;  // Включаем кнопки
+                });
+            } else {
+                // Если переключение на пользователя, скрываем боковое меню, но оставляем кнопки активными
+                document.getElementById('sidebarMenu').style.display = 'none';
+                document.querySelector('.image-upload-container').style.display = 'none'; // Скрываем контейнер загрузки изображений
+                const buttons = document.querySelectorAll('.interactive-detail-card .site-button');
+                buttons.forEach(button => {
+                    button.disabled = false; // Оставляем кнопки активными
+                });
+            }
+        });
+
+        // Установка состояния тумблера при загрузке страницы
+        window.onload = function () {
+            const mode = localStorage.getItem('mode');
+            const isAdminMode = mode === 'admin';
+            document.getElementById('modeToggle').checked = isAdminMode;
+
+            if (mode === 'user') {
+                document.body.classList.add('user-mode');
+                document.getElementById('sidebarMenu').style.display = 'none';
+                document.querySelector('.image-upload-container').style.display = 'none'; // Скрываем контейнер загрузки изображений
+                const buttons = document.querySelectorAll('.interactive-detail-card .site-button');
+                buttons.forEach(button => {
+                    button.disabled = false; // Оставляем кнопки активными
+                });
+            } else {
+                document.getElementById('sidebarMenu').style.display = 'block';
+                document.querySelector('.image-upload-container').style.display = 'block'; // Показываем контейнер загрузки изображений
+            }
+        };
+
         // JavaScript для модальных окон
         $('#createModal').on('show.bs.modal', function () {
             $('#blurContainer').show();

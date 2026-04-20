@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Infrastructure;
 using Training_Section.Models;
+using Core;
 
 namespace TrainingSection.Web.Controllers
 {
@@ -29,14 +30,26 @@ namespace TrainingSection.Web.Controllers
             }
 
             var interactiveDetails = await _trainingRepository.GetInteractiveDetailsByTrainingIdAsync(training.ID);
+
+            
+
             var currentStep = step ?? 1; // Если step не задан, используем 1 как значение по умолчанию
 
-            // Получим деталь текущего шага
-            var currentDetail = await _trainingRepository.GetDetailByStepAsync(training.ID, currentStep);
+            Interactive_Details currentDetail = await _trainingRepository.GetDetailByStepAsync(training.ID, currentStep);
 
-            // Получите параметры для текущей детали
-            var parameters = await _trainingRepository.GetParametersByDetailId(currentDetail.ID);
+            // Если currentDetail равен null, создаем новую пустую деталь
+            if (currentDetail == null)
+            {
+                currentDetail = new Interactive_Details
+                {
+                    Image = "", // Пустая картинка
+                    Text = $"Шаг {currentStep}" // Сообщение по умолчанию
+                };
+            }
 
+            var parameters = currentDetail != null
+                ? await _trainingRepository.GetParametersByDetailId(currentDetail.ID)
+                : Enumerable.Empty<Parameters>();
 
             var viewModel = new InteractiveDetailsViewModel
             {

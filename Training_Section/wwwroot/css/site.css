@@ -239,7 +239,7 @@ header {
     overflow: hidden; /* Прячем часть изображения, выходящую за пределы */
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Тень */
     width: 100%; /* Ширина карточки на всю ширину контейнера */
-    max-width: 800px; /* Максимальная ширина карточки */
+    max-width: 950px; /* Максимальная ширина карточки */
     position: relative; 
 }
 
@@ -277,7 +277,9 @@ header {
     color: white;
     background-color: #258cfb;
 }
-
+    .site-button:disabled {
+        opacity: 1;
+    }
 
 .sidebar {
     background-color: #fff; /* Светлый фон для бокового меню */
@@ -375,4 +377,55 @@ header {
 
         .context-menu li:hover {
             background-color: #f0f0f0;
+
         }
+
+p {
+    margin-top: 10px;
+    margin-bottom: 1rem;
+    margin-left: 20px;
+    margin-right: 20px;
+}
+
+/* Вставьте стили для тумблера здесь */
+.toggle-switch {
+    position: relative;
+    width: 60px;
+    height: 34px;
+}
+
+    .toggle-switch input {
+        display: none;
+    }
+
+.switch {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    cursor: pointer;
+    background-color: #ccc;
+    transition: background-color 0.2s;
+    border-radius: 34px;
+}
+
+    .switch:before {
+        position: absolute;
+        content: "";
+        width: 26px;
+        height: 26px;
+        left: 4px;
+        bottom: 4px;
+        background-color: #fff;
+        transition: transform 0.2s;
+        border-radius: 50%;
+    }
+
+input:checked + .switch {
+    background-color: #0081f1;
+}
+
+    input:checked + .switch:before {
+        transform: translateX(26px);
+    }

@@ -125,33 +125,17 @@ namespace TrainingSection.Web.Controllers
         public async Task<IActionResult> GetDetailByStep(int trainingId, int step)
         {
             var detail = await _trainingRepository.GetDetailByStepAsync(trainingId, step);
-
-            if (detail == null)
+            if (detail != null)
             {
-                return NotFound();
+                return Json(new
+                {
+                    image = detail.Image,
+                    text = detail.Text
+                });
             }
-
-            return Json(new
-            {
-                image = detail.Image,
-                text = detail.Text,
-               /* parametersId = detail.ID_EParameters*/ // Возвращаем ID_EParameters
-            });
+            return Json(new { image = "", text = "" }); // Âåðíóòü ïóñòóþ ñòðîêó, åñëè äåòàëè íå íàéäåíû
         }
 
-        //[HttpGet]
-        //public async Task<IActionResult> GetDetailByStep(int trainingId, int step)
-        //{
-        //    var detail = await _trainingRepository.GetDetailByStepAsync(trainingId, step);
-        //    //var parameters = await _trainingRepository.GetParametersByDetailId(detail.ID_EParameters);
-
-        //    return Json(new
-        //    {
-        //        image = detail.Image,
-        //        text = detail.Text
-        //        //parameters // Возвращаем параметры кнопок, если есть
-        //    });
-        //}
 
         [HttpGet]
         public async Task<IActionResult> GetParametersByDetailId(int detailId)
@@ -168,6 +152,8 @@ namespace TrainingSection.Web.Controllers
             {
                 return NotFound();
             }
+
+            await _trainingRepository.DeleteParametersByInteractiveDetailsIdAsync(detail.ID);
 
             await _trainingRepository.DeleteInteractiveDetailAsync(detailId);
             var remainingDetails = await _trainingRepository.GetInteractiveDetailsByTrainingIdAsync(trainingId);
