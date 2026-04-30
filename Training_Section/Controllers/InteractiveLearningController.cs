@@ -62,25 +62,30 @@ namespace TrainingSection.Web.Controllers
 
             return View(viewModel);
         }
-        //public async Task<IActionResult> InteractiveDetails(int id)
-        //{
-        //    var training = await _trainingRepository.GetTrainingByIdAsync(id);
-        //    if (training == null)
-        //    {
-        //        return NotFound();
-        //    }
 
-        //    var interactiveDetails = await _trainingRepository.GetInteractiveDetailsByTrainingIdAsync(training.ID);
+        // Добавляем метод HexToRgb
+        private (int r, int g, int b) HexToRgb(string hex)
+        {
+            hex = hex.Replace("#", "");
+            int r = 0, g = 0, b = 0;
 
-        //    var viewModel = new InteractiveDetailsViewModel
-        //    {
-        //        Training = training,      // Забираем напрямую, так как training - это один объект
-        //        Details = interactiveDetails
-        //    };
+            if (hex.Length == 6)
+            {
+                r = Convert.ToInt32(hex.Substring(0, 2), 16);
+                g = Convert.ToInt32(hex.Substring(2, 2), 16);
+                b = Convert.ToInt32(hex.Substring(4, 2), 16);
+            }
+            else if (hex.Length == 3)
+            {
+                r = Convert.ToInt32(hex[0].ToString() + hex[0].ToString(), 16);
+                g = Convert.ToInt32(hex[1].ToString() + hex[1].ToString(), 16);
+                b = Convert.ToInt32(hex[2].ToString() + hex[2].ToString(), 16);
+            }
+
+            return (r, g, b);
+        }
 
 
-        //    return View(viewModel);
-        //}
 
 
 

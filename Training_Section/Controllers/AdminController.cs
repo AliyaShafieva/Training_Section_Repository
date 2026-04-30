@@ -62,11 +62,11 @@ namespace TrainingSection.Web.Controllers
             {
                 // Сохранение нового изображения в файловой системе
                 var fileName = Path.GetFileName(image.FileName);
-                var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/image", fileName);
+                var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/image", fileName); //формирует имя файла и путь для его сохранения
 
                 using (var stream = new FileStream(filePath, FileMode.Create))
                 {
-                    await image.CopyToAsync(stream);
+                    await image.CopyToAsync(stream); // запись изображения на диск
                 }
 
                 // Проверка на существование записи для текущего шага
@@ -74,7 +74,7 @@ namespace TrainingSection.Web.Controllers
 
                 if (existingDetail != null)
                 {
-                    // Обновляем существующую запись
+                    // Обновление существующей записи в БД
                     existingDetail.Image = $"/image/{fileName}";
                     existingDetail.Text = $"Описание изображения для шага {currentStep}"; 
 
@@ -133,7 +133,7 @@ namespace TrainingSection.Web.Controllers
                     text = detail.Text
                 });
             }
-            return Json(new { image = "", text = "" }); // Âåðíóòü ïóñòóþ ñòðîêó, åñëè äåòàëè íå íàéäåíû
+            return Json(new { image = "", text = "" }); 
         }
 
 
@@ -154,18 +154,17 @@ namespace TrainingSection.Web.Controllers
             }
 
             await _trainingRepository.DeleteParametersByInteractiveDetailsIdAsync(detail.ID);
-
             await _trainingRepository.DeleteInteractiveDetailAsync(detailId);
-            var remainingDetails = await _trainingRepository.GetInteractiveDetailsByTrainingIdAsync(trainingId);
+
+            var remainingDetails = (await _trainingRepository.GetInteractiveDetailsByTrainingIdAsync(trainingId)).OrderBy(x => x.Step).ToList();
 
             for (int i = 0; i < remainingDetails.Count(); i++)
             {
-                var item = remainingDetails.ElementAt(i);
-                item.Step = i + 1;
-                await _trainingRepository.UpdateInteractiveDetailAsync(item);
+                remainingDetails[i].Step = i + 1;
+                await _trainingRepository.UpdateInteractiveDetailAsync(remainingDetails[i]);
             }
 
-            return Ok();
+            return Ok(); // Возврат успешного ответа
         }
 
         [HttpGet]
@@ -201,10 +200,16 @@ namespace TrainingSection.Web.Controllers
                             existingParameters.Width = request.Parameters.Width;
                             existingParameters.Height = request.Parameters.Height;
                             existingParameters.Radius = request.Parameters.Radius;
-                            existingParameters.Colour = request.Parameters.Colour;
+                            // Изменение цвета в формате RGB
+                            var rgb = hexToRgb(request.Parameters.Colour); // Функция конвертации
+                            existingParameters.Colour = $"{rgb.r},{rgb.g},{rgb.b}";
+                            //existingParameters.Colour = request.Parameters.Colour;
                             existingParameters.Font_Size = request.Parameters.Font_Size;
                             existingParameters.Link = request.Parameters.Link;
                             existingParameters.Value = request.Parameters.Value;
+                            existingParameters.Opacity = request.Parameters.Opacity;
+                            existingParameters.Border = request.Parameters.Border;
+                            existingParameters.BorderColour = request.Parameters.BorderColour;
 
                             // Сохранение изменений
                             await _trainingRepository.UpdateParametersAsync(existingParameters);
@@ -217,6 +222,7 @@ namespace TrainingSection.Web.Controllers
                     }
                     else // Если buttonId == 0, создаем новый параметр
                     {
+                        var rgb = hexToRgb(request.Parameters.Colour);
                         var newParameters = new Parameters
                         {
                             Element = request.Parameters.Element,
@@ -225,11 +231,15 @@ namespace TrainingSection.Web.Controllers
                             Width = request.Parameters.Width,
                             Height = request.Parameters.Height,
                             Radius = request.Parameters.Radius,
-                            Colour = request.Parameters.Colour,
+                            Colour = $"{rgb.r},{rgb.g},{rgb.b}",
+                            //Colour = request.Parameters.Colour,
                             Font_Size = request.Parameters.Font_Size,
                             Link = request.Parameters.Link,
                             Value = request.Parameters.Value,
-                            ID_InteractiveDetails = existingDetail.ID // Сохраняем ID шага
+                            ID_InteractiveDetails = existingDetail.ID, // Сохраняем ID шага
+                            Opacity = request.Parameters.Opacity,
+                            Border = request.Parameters.Border,
+                            BorderColour = request.Parameters.BorderColour,
                         };
 
                         // Сохранение нового параметра кнопки
@@ -248,6 +258,15 @@ namespace TrainingSection.Web.Controllers
             return BadRequest(ModelState);
         }
 
+        // Добавьте метод для конвертации HEX в RGB
+        private (int r, int g, int b) hexToRgb(string hex)
+        {
+            hex = hex.Replace("#", "");
+            int r = int.Parse(hex.Substring(0, 2), System.Globalization.NumberStyles.HexNumber);
+            int g = int.Parse(hex.Substring(2, 2), System.Globalization.NumberStyles.HexNumber);
+            int b = int.Parse(hex.Substring(4, 2), System.Globalization.NumberStyles.HexNumber);
+            return (r, g, b);
+        }
 
         [HttpDelete]
         public async Task<IActionResult> DeleteButton(int elementId)
@@ -268,6 +287,29 @@ namespace TrainingSection.Web.Controllers
 
             return Ok(); // Возвращаем 200 OK при успешном удалении
         }
+
+
+
+        [HttpGet]
+        public async Task<IActionResult> GetElementsByStep(int trainingId, int step)
+        {
+            var currentDetail = await _trainingRepository.GetDetailByStepAsync(trainingId, step);
+            if (currentDetail == null)
+            {
+                return Json(new List<Parameters>());
+            }
+
+            var parameters = await _trainingRepository.GetParametersByDetailId(currentDetail.ID);
+
+            // Отладка: Проверить полученные параметры
+            if (parameters == null || !parameters.Any())
+            {
+                Console.WriteLine("Нет параметров для текущей детали (ID: " + currentDetail.ID + ")");
+            }
+
+            return Json(parameters);
+        }
+
     }
     
 }

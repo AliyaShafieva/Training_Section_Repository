@@ -266,20 +266,22 @@ header {
     z-index: 1000; /* уровень наложения, чтобы кнопка была поверх других элементов */
 }
 .site-button {
-/*    background-color: #42a9ff;*/
+    /*    background-color: #42a9ff;*/
     color: white;
     /*font-size: 23px;*/
     /*padding-inline: 69px;*/
     font-weight: bold;
-  /*  border-radius: 10px;*/
+    /*  border-radius: 10px;*/
+    /*border-style: solid;
+    border-color: black;*/ /* Цвет рамки */
 }
-.site-button:hover {
+/*.site-button:hover {
     color: white;
     background-color: #258cfb;
 }
     .site-button:disabled {
         opacity: 1;
-    }
+    }*/
 
 .sidebar {
     background-color: #fff; /* Светлый фон для бокового меню */
@@ -336,7 +338,7 @@ header {
     color: black; /* Черный текст */
     flex: 1; /* Заполняем доступное пространство */
     border: none; /* Убираем рамки */
-    padding: 0px; /* Отступы для кнопок */
+    padding: 5px; /* Отступы для кнопок */
     cursor: pointer; /* Курсор-указатель */
     text-align: center; /* Центрируем текст */
     font-size: 17px;
@@ -344,6 +346,11 @@ header {
 
     .btn-tab:hover {
         background-color: #f0f0f0; /* Изменение фона при наведении */
+    }
+    .btn-tab.active {
+        background-color: #e0dfdf !important; /* Голубой фон */
+        color: black !important; /* Белый текст */
+        border-color: #0056b3;
     }
 
 .divider {
@@ -429,3 +436,27 @@ input:checked + .switch {
     input:checked + .switch:before {
         transform: translateX(26px);
     }
+
+.color-opacity-panel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.border-control {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.highlight {
+    outline: 3px solid #007bff !important; /* Голубая рамка */
+    outline-offset: 4px;
+    box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+    z-index: 999;
+}
+#elementList li.active-item {
+    background-color: #e7f1ff;
+    /*border-left: 4px solid #007bff;*/
+    font-weight: bold;
+}

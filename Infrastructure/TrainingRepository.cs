@@ -68,9 +68,15 @@ namespace Infrastructure
             await _db.ExecuteAsync(sql, new { Id = id });
         }
 
+        //public async Task<IEnumerable<Interactive_Details>> GetInteractiveDetailsByTrainingIdAsync(int trainingId)
+        //{
+        //    var sql = "SELECT * FROM public.\"InteractiveDetails\" WHERE \"ID_Training\" = @TrainingId";
+        //    return await _db.QueryAsync<Interactive_Details>(sql, new { TrainingId = trainingId });
+        //}
+
         public async Task<IEnumerable<Interactive_Details>> GetInteractiveDetailsByTrainingIdAsync(int trainingId)
         {
-            var sql = "SELECT * FROM public.\"InteractiveDetails\" WHERE \"ID_Training\" = @TrainingId";
+            var sql = "SELECT* FROM public.\"InteractiveDetails\" WHERE \"ID_Training\" = @TrainingId ORDER BY \"Step\"";
             return await _db.QueryAsync<Interactive_Details>(sql, new { TrainingId = trainingId });
         }
 
@@ -122,9 +128,9 @@ namespace Infrastructure
         {
             var sql = @"
             INSERT INTO public.""Parameters"" 
-                (""Element"", ""Coordinates_X"", ""Coordinates_Y"", ""Width"", ""Height"", ""Radius"", ""Colour"", ""Font_Size"", ""Link"", ""Value"", ""ID_InteractiveDetails"") 
+                (""Element"", ""Coordinates_X"", ""Coordinates_Y"", ""Width"", ""Height"", ""Radius"", ""Colour"", ""Font_Size"", ""Link"", ""Value"", ""ID_InteractiveDetails"", ""Opacity"", ""Border"", ""BorderColour"") 
             VALUES 
-                (@Element, @Coordinates_X, @Coordinates_Y, @Width, @Height, @Radius, @Colour, @Font_Size, @Link, @Value, @ID_InteractiveDetails) 
+                (@Element, @Coordinates_X, @Coordinates_Y, @Width, @Height, @Radius, @Colour, @Font_Size, @Link, @Value, @ID_InteractiveDetails, @Opacity, @Border, @BorderColour) 
                  RETURNING ""ID""";
 
             return await _db.ExecuteScalarAsync<int>(sql, parameters);
@@ -155,7 +161,10 @@ namespace Infrastructure
                 ""Colour"" = @Colour,
                 ""Font_Size"" = @Font_Size,
                 ""Link"" = @Link,
-                ""Value"" = @Value
+                ""Value"" = @Value,
+                ""Opacity"" = @Opacity,
+                ""Border"" = @Border,
+                ""BorderColour"" = @BorderColour
             WHERE ""ID"" = @ID"; 
 
             await _db.ExecuteAsync(sql, parameters);

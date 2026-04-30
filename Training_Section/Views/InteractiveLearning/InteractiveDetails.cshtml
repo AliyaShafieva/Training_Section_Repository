@@ -13,15 +13,35 @@
     <div id="stepsContainer" class="tab-content">
         <button id="addStepButton" class="btn btn-secondary">Добавить шаг</button>
         <ul id="stepList">
-            @foreach (var detail in Model.Details)
+            @foreach (var detail in Model.Details.OrderBy(d => d.Step))
             {
-                <li onclick="selectStep(@detail.Step)" style="cursor: pointer;">Шаг @detail.Step</li>
-                <button onclick="deleteStep(@detail.ID)" class="btn btn-danger btn-sm">Удалить</button>
+                <li class="step-item" onclick="selectStep(@detail.Step)" style="cursor: pointer;">
+                    Шаг @detail.Step
+                    <button onclick="deleteStep(event, @detail.ID)" class="btn btn-danger btn-sm">Удалить</button>
+                </li>
+                
             }
         </ul>
     </div>
 
     <div id="elementsContainer" class="tab-content" style="display: none;">
+        <div id="currentStepDisplay">Шаг: @Model.CurrentStep</div>
+        <ul id="elementList">
+            @foreach (var param in Model.Parameters)
+            {
+                <li onclick="highlightElement(@param.ID)">
+                    <span style="color:@param.BorderColour;">
+                        @param.Value (ID: @param.ID)
+                    </span>
+                    <button onclick="editElement(event, @param.ID); event.stopPropagation();">Редактировать</button>
+                    <button onclick="deleteElement(event, @param.ID); event.stopPropagation();">Удалить</button>
+                </li>
+            }
+            @if (!Model.Parameters.Any())
+            {
+                <li>Нет элементов для этого шага.</li>
+            }
+        </ul>
         <button id="addButton" class="btn btn-primary">Добавить кнопку</button>
         <button id="addTextField" class="btn btn-secondary">Добавить текстовое поле</button>
 
@@ -33,6 +53,20 @@
         <div class="color-control">
             <label for="colorPicker">Цвет кнопки:</label>
             <input type="color" id="colorPicker" value="#007bff" />
+            <input type="range" id="opacityRange" min="0" max="100" value="100" />
+            <span id="opacityValue">1.0</span>
+        </div>
+
+        <div class="border-control">
+            <div class="border-thickness-control">
+                <label for="borderThicknessRange">Толщина контура:</label>
+                <input type="range" id="borderThicknessRange" min="0" max="10" value="1" />
+                <span id="borderThicknessValue">1px</span>
+            </div>
+            <div class="border-color-control">
+                <label for="borderColorPicker">Цвет контура:</label>
+                <input type="color" id="borderColorPicker" value="#000000" />
+            </div>
         </div>
 
         <div class="text-control">
@@ -47,7 +81,7 @@
 
         <div class="link-control">
             <label for="linkInput">Ссылка на шаг:</label>
-            <input type="text" id="linkInput" placeholder="Введите ID или URL шага" />
+            <input type="text" id="linkInput" placeholder="Введите URL шага" />
         </div>
 
         <button id="saveButton" class="btn btn-success">Сохранить кнопку</button>
@@ -56,6 +90,12 @@
 
 
 <div class="interactive-details-container">
+
+    <div class="navigation-buttons">
+        <button id="prevStepButton" class="btn btn-secondary">Назад</button>
+        <button id="nextStepButton" class="btn btn-secondary">Вперед</button>
+    </div>
+
     <div id="currentDetailCard" class="interactive-detail-card">
         <img id="currentImage" src="@Model.CurrentDetail?.Image" alt="Image for current step" class="interactive-detail-image" />
         <p id="currentText" class="editable-text" onclick="editText(event)">
@@ -66,14 +106,26 @@
         {
             foreach (var param in Model.Parameters)
             {
+                var opacity = (double)param.Opacity / 100; // Opacity - это значение от 0 до 100
+                                                           // Преобразуем значение opacity в строку с точкой как разделителем
+                var opacityString = opacity.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+                var color = param.Colour; // цвет в формате RGB "r,g,b"
+
+                // Разделение строки цвета на компоненты
+                var rgbComponents = color.Split(',');
+                int r = int.Parse(rgbComponents[0]);
+                int g = int.Parse(rgbComponents[1]);
+                int b = int.Parse(rgbComponents[2]);
+
                 <button class="btn site-button" style="position: absolute;
-                               left: @(param.Coordinates_Y)px;
-                               top: @(param.Coordinates_X)px;
-                               width: @(param.Width)px;
-                               height: @(param.Height)px;
-                               border-radius: @(param.Radius)px;
-                               background-color: @(param.Colour);
-                               font-size: @(param.Font_Size)px;"
+                       left: @(param.Coordinates_Y)px;
+                       top: @(param.Coordinates_X)px;
+                       width: @(param.Width)px;
+                       height: @(param.Height)px;
+                       border-radius: @(param.Radius)px;
+                       background-color: rgba(@(r), @(g), @(b), @(opacityString)); /* Устанавливаем только прозрачность фона */
+                       font-size: @(param.Font_Size)px;
+                       border: @(param.Border)px solid @(param.BorderColour);"
                         data-id="@param.ID"
                         data-link="@param.Link"
                         oncontextmenu="showContextMenu(event, this);">
@@ -82,12 +134,14 @@
             }
         }
     </div>
-
+    
     <div class="image-upload-container">
         <input type="file" id="imageInput" accept="image/*" />
         <button id="uploadButton">Добавить изображение</button>
         <span id="uploadMessage"></span>
     </div>
+
+    
 </div>
 
 <input type="hidden" id="trainingId" value="@Model.Training.ID" />
@@ -111,12 +165,6 @@
                 window.location.href = link; // Переходим по ссылке
             }
         };
-        button.oncontextmenu = function(event) {
-            const mode = localStorage.getItem('mode');
-            if (mode === 'user') {
-                event.preventDefault(); // Блокируем вызов контекстного меню
-            }
-        };
     });
 </script>
 
@@ -133,10 +181,55 @@
         document.getElementById('elementsContainer').style.display = 'block';
         this.classList.add('active');
         document.getElementById('tabSteps').classList.remove('active');
+           updateCurrentStepDisplay();
+              updateElementList(); // Обновляем список элементов
     };
 
+
+    function updateElementList() {
+        const trainingId = document.getElementById('trainingId').value;
+        const currentStep = document.getElementById('currentStep').value;
+
+        fetch(`/Admin/GetElementsByStep?trainingId=${trainingId}&step=${currentStep}`)
+            .then(response => response.json())
+            .then(data => {
+                const elementList = document.getElementById('elementList');
+                elementList.innerHTML = ''; // Очищаем старые элементы
+
+                if (data.length > 0) {
+                                data.forEach(param => {
+                                    const listItem = document.createElement('li');
+                                    listItem.style.cursor = 'pointer';
+                                    listItem.setAttribute('data-id', param.id); // ДОБАВЛЕНО: ID для поиска
+                                    listItem.onclick = function() {
+                                        highlightElement(param.id);
+                                        editElement(null, param.id);
+                                    };
+                                    listItem.innerHTML = `
+                                        <span style="color:${param.borderColour};">
+                                        ${param.value || 'Без названия'} (ID: ${param.id})
+                                        </span>
+                                        <button onclick="deleteElement(event, ${param.id}); event.stopPropagation();">Удалить</button>
+                                    `;
+                                    elementList.appendChild(listItem);
+                                });
+                } else {
+                    elementList.innerHTML = '<li>Нет элементов для этого шага.</li>';
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка при загрузке элементов:', error);
+            });
+    }
+
+        // Функция для обновления отображения текущего шага
+    function updateCurrentStepDisplay() {
+        const currentStep = document.getElementById('currentStep').value;
+        document.getElementById('currentStepDisplay').innerText = `Шаг: ${currentStep}`;
+    }
+
     // Активирует вкладку "Шаги" по умолчанию
-    document.getElementById('tabSteps').click();
+    document.getElementById('tabElements').click();
 
 </script>
 
@@ -188,7 +281,7 @@
     // Обработчики для пунктов контекстного меню
     document.getElementById('editButtonOption').onclick = function() {
        // Вызываем функцию редактирования для текущей кнопки
-         editButton(contextMenuButton);
+         editElement(null, contextMenuButton.dataset.id);
          // Переключаемся на вкладку "Элементы"
          switchToElementsTab();
          hideContextMenu();
@@ -212,8 +305,50 @@
     let isResizing = false;
     let offsetX, offsetY;
     let startX, startY, startWidth, startHeight;
-    let currentButton = null; // Переменная для хранения текущей кнопки
+    // let currentButton = null; // Переменная для хранения текущей кнопки
     let originalStyles = {}; // Объект для хранения оригинальных параметров кнопки
+       let currentElement = null;
+
+       function highlightElement(elementId) {
+            document.querySelectorAll('.site-button').forEach(btn => {
+                btn.classList.remove('highlight');
+            });
+
+            document.querySelectorAll('#elementList li').forEach(li => {
+                li.classList.remove('active-item');
+            });
+            currentElement = document.querySelector(`button[data-id='${elementId}']`);
+            if (currentElement) {
+                currentElement.classList.add('highlight');
+            }
+            const listItems = document.querySelectorAll('#elementList li');
+            listItems.forEach(li => {
+                if (li.getAttribute('data-id') == elementId) {
+                    li.classList.add('active-item');
+                }
+            });
+            console.log("Выбран элемент:", elementId);
+           // // Удаляем выделение с предыдущего элемента, если есть
+           // if (currentElement) {
+           //     currentElement.classList.remove('highlight');
+           // }
+
+           // // Ищем кнопку по ID
+           // currentElement = document.querySelector(`button[data-id='${elementId}']`);
+
+           // // Если элемент найден, добавляем класс выделения
+           // if (currentElement) {
+           //     currentElement.classList.add('highlight');
+           // } else {
+           //     console.error("Element not found for ID:", elementId);
+           // }
+       }
+
+       // function editAndHighlightElement(elementId) {
+       //     editElement(event, elementId); // Сначала редактируем элемент
+       //     highlightElement(elementId); // Затем выделяем его
+       // }
+
 
     function makeDraggable(element) {
         let isDragging = false;
@@ -255,11 +390,11 @@
         const resizeHandle = document.createElement('div');
         resizeHandle.style.width = '10px';
         resizeHandle.style.height = '10px';
-        resizeHandle.style.background = 'blue';
+        resizeHandle.style.background = '#007bff';
         resizeHandle.style.cursor = 'nwse-resize';
-        resizeHandle.style.position = 'absolute'; 
-        resizeHandle.style.right = '0';
-        resizeHandle.style.bottom = '0';
+        resizeHandle.style.position = 'absolute';
+        resizeHandle.style.right = '-7px';
+        resizeHandle.style.bottom = '-7px';
         resizeHandle.style.zIndex = '100';
 
         element.style.position = 'absolute';
@@ -298,7 +433,9 @@
             event.preventDefault();
         };
     }
-        // Функция для конвертации rgb в hex
+        
+    
+    // Функция для конвертации rgb в hex
     function rgbToHex(r, g, b) {
         const toHex = (c) => {
             const hex = c.toString(16);
@@ -307,61 +444,60 @@
         return '#' + toHex(r) + toHex(g) + toHex(b);
     }
 
-    function editButton(button) {
-        currentButton = button;
+    function editElement(event, elementId) {
+        // Получаем текущий элемент из списка элементов
+           const elementToEdit = document.querySelector(`button[data-id='${elementId}']`);
 
-        // Сохраняем оригинальные параметры кнопки
+        // Установка текущего элемента для редактирования
+        currentElement = elementToEdit;
+
+        // Сохранение оригинальных параметров
         originalStyles = {
-              left: button.style.left,
-              top: button.style.top,
-              width: button.offsetWidth,
-              height: button.offsetHeight,
-              fontSize: button.style.fontSize,
-              backgroundColor: button.style.backgroundColor || button.currentStyle.backgroundColor,
-              borderRadius: button.style.borderRadius,
-              text: button.innerText // Сохраняем текст кнопки
+            left: elementToEdit.style.left,
+            top: elementToEdit.style.top,
+            width: elementToEdit.offsetWidth,
+            height: elementToEdit.offsetHeight,
+            fontSize: window.getComputedStyle(elementToEdit).fontSize,
+            borderRadius: elementToEdit.style.borderRadius,
+            backgroundColor: elementToEdit.style.backgroundColor,
+            borderColor: elementToEdit.style.borderColor,
+            borderWidth: elementToEdit.style.borderWidth,
+            text: elementToEdit.innerText,
         };
-           console.log("Original Background Color: ", originalStyles.backgroundColor);
-        // Получаем ID текущей кнопки
-        const buttonId = button.dataset.id;
 
-        // Проверяем, получен ли ID
-        if (buttonId) {
-              console.log("Current button ID:", buttonId);
-              currentButton.dataset.id = buttonId; // Установка ID в текущую кнопку
-        } else {
-              console.error("Button ID not found");
+        console.log("Original Background Color: ", originalStyles.backgroundColor);
+
+        // Настройка полей ввода на основе оригинальных параметров
+        document.getElementById('textInput').value = originalStyles.text;
+        document.getElementById('fontSizeRange').value = parseInt(originalStyles.fontSize);
+        document.getElementById('radiusRange').value = parseInt(originalStyles.borderRadius);
+        document.getElementById('borderThicknessRange').value = parseInt(originalStyles.borderWidth);
+        document.getElementById('borderColorPicker').value = originalStyles.borderColor;
+
+        // Конвертация RGB в HEX
+        const rgb = originalStyles.backgroundColor.match(/\d+/g);
+        if (rgb && rgb.length === 3) {
+            const hexColor = rgbToHex(parseInt(rgb[0]), parseInt(rgb[1]), parseInt(rgb[2]));
+            document.getElementById('colorPicker').value = hexColor;
         }
-        currentButton.dataset.link = ''; // Инициализируйте ссылку пустой строкой
-        currentButton.dataset.id = button.dataset.id;
 
-        // Заполняем поля управления текущими значениями
-        const textInput = document.getElementById('textInput');
-        textInput.value = originalStyles.text;
+        // Установка значения прозрачности
+        const opacityMatch = originalStyles.backgroundColor.match(/rgba?\(([^)]+)\)/);
+        const opacity = opacityMatch ? (opacityMatch[1].split(',')[3] || 1) * 100 : 100;
+        document.getElementById('opacityRange').value = opacity;
 
-        const fontSizeRange = document.getElementById('fontSizeRange');
-        fontSizeRange.value = parseInt(originalStyles.fontSize);
+        makeDraggable(currentElement);
+        makeResizable(currentElement);
 
-        const radiusRange = document.getElementById('radiusRange');
-        radiusRange.value = parseInt(originalStyles.borderRadius);
-
-           // Конвертируем rgb в hex для colorPicker
-       const rgb = originalStyles.backgroundColor.match(/\d+/g);
-       if (rgb && rgb.length === 3) {
-           const hexColor = rgbToHex(parseInt(rgb[0]), parseInt(rgb[1]), parseInt(rgb[2]));
-           const colorPicker = document.getElementById('colorPicker');
-           colorPicker.value = hexColor;
-           console.log("Converted Color:", hexColor);
-       }
-
-        makeDraggable(currentButton);
-        makeResizable(currentButton);
-
-         textInput.addEventListener('input', updateButtonText);
-         fontSizeRange.addEventListener('input', updateFontSize);
-          colorPicker.addEventListener('input', updateColor);
-             console.log("Color Picker Value: ", colorPicker.value);
+        // Добавление обработчиков событий
+        document.getElementById('textInput').addEventListener('input', updateText);
+        document.getElementById('fontSizeRange').addEventListener('input', updateFontSize);
+        document.getElementById('colorPicker').addEventListener('input', updateColor);
+        document.getElementById('borderThicknessRange').addEventListener('input', updateBorderThicknessAndColor);
+        document.getElementById('borderColorPicker').addEventListener('input', updateBorderThicknessAndColor);
+        document.getElementById('opacityRange').addEventListener('input', updateOpacity);
     }
+
 
     function addButton() {
         const newButton = document.createElement('button');
@@ -376,6 +512,9 @@
         // newButton.style.transform = 'translate(-50%, -50%)';
         newButton.style.backgroundColor = '#42a9ff';
         newButton.style.zIndex = '10';
+        newButton.style.borderWidth = '1px'; // начальная толщина контура
+        newButton.style.borderColor = '#000'; // начальный цвет контура
+        newButton.style.borderStyle = 'solid'; // начальный стиль контура
 
         newButton.dataset.id = '0';
         newButton.dataset.link = ''; // Инициализируйте ссылку пустой строкой
@@ -394,10 +533,12 @@
         makeDraggable(newButton); // Делаем кнопку перетаскиваемой
         makeResizable(newButton);
 
-        currentButton = newButton; // Устанавливаем текущую кнопку для изменения радиуса
+        currentElement = newButton; // Устанавливаем текущую кнопку для изменения радиуса
         updateRadius(); // Устанавливаем начальное значение радиуса
         updateColor(); // Устанавливаем начальное значение цвета
+           updateOpacity();
         updateFontSize(); // Устанавливаем начальное значение размера шрифта
+        updateBorderThicknessAndColor(); // Устанавливаем начальное значение толщины и цвета контуров
         
         // Обновляем значения для TrainingId и CurrentStep
         const trainingId = document.getElementById('trainingId').value;
@@ -407,41 +548,106 @@
         console.log('CurrentStep:', currentStep);
     }
 
-    function updateButtonText() {
-        if (currentButton) {
-            const newText = document.getElementById('textInput').value;
-            currentButton.innerText = newText;
-            document.getElementById('textValue').innerText = newText; // Обновляем отображаемое значение
-        }
-    }
 
-    function updateFontSize() {
-        if (currentButton) {
-            const fontSize = document.getElementById('fontSizeRange').value;
-            currentButton.style.fontSize = fontSize + 'px';
-            document.getElementById('fontSizeValue').innerText = fontSize + 'px';
-        }
-    }
- 
+       function updateText() {
+              if (currentElement) {
+               const newText = document.getElementById('textInput').value;
+                  currentElement.innerText = newText;
+               document.getElementById('textValue').innerText = newText; // Обновляем отображаемое значение
+           }
+       }
 
-        // Обновляем радиус
-    function updateRadius() {
-        if (currentButton) {
-            const radius = document.getElementById('radiusRange').value;
-            currentButton.style.borderRadius = radius + 'px';
-            document.getElementById('radiusValue').innerText = radius + 'px';
-        }
-    }
+       function updateFontSize() {
+           if (currentElement) {
+               const fontSize = document.getElementById('fontSizeRange').value;
+               currentElement.style.fontSize = fontSize + 'px';
+               document.getElementById('fontSizeValue').innerText = fontSize + 'px';
+           }
+       }
 
+
+          // Обновляем радиус
+       function updateRadius() {
+           if (currentElement) {
+               const radius = document.getElementById('radiusRange').value;
+               currentElement.style.borderRadius = radius + 'px';
+               document.getElementById('radiusValue').innerText = radius + 'px';
+           }
+       }
+
+           // Функция для обновления цвета кнопки
     function updateColor() {
-        if (currentButton) {
+        if (currentElement && currentElement.className.includes("site-button")) {
             const color = document.getElementById('colorPicker').value;
-            currentButton.style.backgroundColor = color;
+            const opacity = document.getElementById('opacityRange').value / 100;
+
+            // Устанавливаем новый цвет с учетом прозрачности
+            currentElement.style.backgroundColor = `rgba(
+                ${hexToRgb(color).r},
+                ${hexToRgb(color).g},
+                ${hexToRgb(color).b},
+                ${opacity}
+            )`;
         }
     }
+
+    // Функция для обновления прозрачности кнопки
+    function updateOpacity() {
+        if (currentElement) {
+            const opacity = document.getElementById('opacityRange').value / 100;
+            const color = document.getElementById('colorPicker').value;
+
+            // Обновляем цвет фона с учетом новой прозрачности
+            currentElement.style.backgroundColor = `rgba(
+                ${hexToRgb(color).r},
+                ${hexToRgb(color).g},
+                ${hexToRgb(color).b},
+                ${opacity}
+            )`;
+
+            document.getElementById('opacityValue').innerText = opacity.toFixed(2); // Обновляем значение
+        }
+    }
+
+    // Функция для конвертации HEX в RGB
+    function hexToRgb(hex) {
+        let r = 0, g = 0, b = 0;
+        hex = hex.replace(/^#/, '');
+        if (hex.length === 3) {
+            r = parseInt(hex[0] + hex[0], 16);
+            g = parseInt(hex[1] + hex[1], 16);
+            b = parseInt(hex[2] + hex[2], 16);
+        } else if (hex.length === 6) {
+            r = parseInt(hex.substr(0, 2), 16);
+            g = parseInt(hex.substr(2, 2), 16);
+            b = parseInt(hex.substr(4, 2), 16);
+        }
+        return { r, g, b };
+    }
+
+    // Назначение событий
+    document.getElementById('colorPicker').addEventListener('input', updateColor);
+    document.getElementById('opacityRange').addEventListener('input', updateOpacity);
+
+        // Функция для обновления толщины и цвета контура
+    function updateBorderThicknessAndColor() {
+        if (currentElement) {
+            const thickness = document.getElementById('borderThicknessRange').value; // Получаем значение толщины
+            const borderColor = document.getElementById('borderColorPicker').value; // Получаем цвет контура
+
+            currentElement.style.borderWidth = thickness + 'px'; // Устанавливаем толщину контура
+            currentElement.style.borderColor = borderColor; // Устанавливаем цвет контура
+            currentElement.style.borderStyle = 'solid'; // Убедитесь, что стиль контура задан
+
+            document.getElementById('borderThicknessValue').innerText = thickness + 'px'; // Обновляем отображаемое значение
+        }
+    }
+
+    document.getElementById('borderThicknessRange').addEventListener('input', updateBorderThicknessAndColor);
+    document.getElementById('borderColorPicker').addEventListener('input', updateBorderThicknessAndColor);
 
     document.getElementById('radiusRange').addEventListener('input', updateRadius);
-    document.getElementById('colorPicker').addEventListener('input', updateColor);
+    // document.getElementById('colorPicker').addEventListener('input', updateColor);
 
     function addTextField() {
         const newTextField = document.createElement('div');
@@ -463,6 +669,9 @@
         document.body.appendChild(newTextField);
         makeDraggable(newTextField);
         makeResizable(newTextField);
+        currentElement = newTextField;
+        updateRadius();
+        updateFontSize();
     }
 
     document.getElementById('addButton').onclick = addButton;
@@ -478,42 +687,42 @@
         const trainingId = document.getElementById('trainingId').value;
         const currentStep = document.getElementById('currentStep').value;
 
-        const buttonId = currentButton ? parseInt(currentButton.dataset.id) || 0 : 0;
+        const elementId = currentElement ? parseInt(currentElement.dataset.id) || 0 : 0;
 
-        const coordinatesX = currentButton.offsetTop;
-        const coordinatesY = currentButton.offsetLeft;
-        const width = currentButton.offsetWidth;
-        const height = currentButton.offsetHeight;
-        const radius = document.getElementById('radiusRange').value;
-        const color = document.getElementById('colorPicker').value;
-        // const fontSize = parseInt(window.getComputedStyle(currentButton).fontSize);
-        // const fontSize = parseInt(document.getElementById('fontSizeRange').value);
-        const fontSize = parseInt(currentButton.style.fontSize) || parseInt(document.getElementById('fontSizeRange').value); // Сохраняем актуальный размер шрифта
-        const link = document.getElementById('linkInput').value; // Получаем значение ссылки
-        const value = currentButton.innerText; // Получаем текст кнопки
-
-
-        if (!currentButton) {
-            alert("Пожалуйста, создайте кнопку перед сохранением.");
-            return;
+        if (!currentElement) {
+              alert("Пожалуйста, создайте кнопку перед сохранением.");
+              return;
         }
 
-        const parameters = {
-              ID: buttonId, // Добавьте это
-            Element: "button",
-            Coordinates_X: coordinatesX,
-            Coordinates_Y: coordinatesY,
-            Width: width,
-            Height: height,
-            Radius: radius,
-            Colour: color,
-            Font_Size: fontSize,
-            Link: link,
-            Value: value
-        };
+          // Определение типа элемента (кнопка или текстовое поле)
+          const isButton = currentElement.className.includes("site-button");
+
+            // Получение значений дополнительных параметров
+          const borderThickness = parseInt(currentElement.style.borderWidth) || 0; // Например, получение толщины границы
+          const borderColor = currentElement.style.borderColor || '#000'; // Цвет границы
+          const opacity = document.getElementById('opacityRange').value || 100; // Получение значения прозрачности
+
+          const parameters = {
+              ID: elementId,
+              Element: isButton ? "button" : "textField",
+              Coordinates_X: currentElement.offsetTop,
+              Coordinates_Y: currentElement.offsetLeft,
+              Width: currentElement.offsetWidth,
+              Height: currentElement.offsetHeight,
+              Radius: document.getElementById('radiusRange').value,
+              Colour: isButton ? document.getElementById('colorPicker').value : null,
+              Font_Size: parseInt(currentElement.style.fontSize) || parseInt(document.getElementById('fontSizeRange').value),
+              Link: document.getElementById('linkInput').value,
+              Value: currentElement.innerText || '',
+              ID_InteractiveDetails: 0, // Здесь добавьте свою логику, если нужно
+              Opacity: opacity, // Сохраняем значение прозрачности
+              Border: borderThickness, // Сохраняем толщину
+              BorderColour: borderColor // Сохраняем цвет границы
+          };
+       
 
         try {
-              const response = await fetch(`/Admin/SaveButtonParameters?trainingId=${trainingId}&step=${currentStep}&buttonId=${buttonId}`, {
+                const response = await fetch(`/Admin/SaveButtonParameters?trainingId=${trainingId}&step=${currentStep}&buttonId=${elementId}`, {
               method: 'POST',
               headers: {
                   'Content-Type': 'application/json'
@@ -522,9 +731,10 @@
             });
 
             if (response.ok) {
-                alert("Кнопка сохранена успешно!");
+                  alert(`${isButton ? "Кнопка" : "Текстовое поле"} сохранено успешно!`);
                   location.reload();
-            } else {
+            } 
+            else {
                 alert("Ошибка при сохранении кнопки.");
             }
         } catch (error) {
@@ -651,143 +861,147 @@
 </script>
 
 <script> // скрипт для шагов
-          let currentStep = @Model.CurrentStep;
+       let currentStep = @Model.CurrentStep;
+       let totalSteps = document.querySelectorAll('#stepList .step-item').length;
 
-    document.getElementById('addStepButton').onclick = function () {
-        // Запрос на добавление нового шага
-        const newStep = currentStep + 1;
-        currentStep = newStep;
-        document.getElementById("currentStep").value = currentStep;
-        addStep(newStep); // Вызов функции добавления шага
-    };
-
-    function addStep(stepNum) {
-        const stepList = document.getElementById('stepList');
-        const stepItem = document.createElement('li');
-        stepItem.innerText = 'Шаг ' + stepNum;
-        stepItem.onclick = function () { selectStep(stepNum); }; // Делаем шаг кликабельным
-        stepList.appendChild(stepItem);
-    }
-
-       function updateStepList() {
-           const stepList = document.getElementById('stepList');
-           const stepItem = document.createElement('li');
-           stepItem.innerText = 'Шаг ' + currentStep;
-           stepItem.onclick = function () { selectStep(currentStep); }; // Делаем шаг кликабельным
-           stepList.appendChild(stepItem);
-       }
-
-       function clearCurrentDetail() {
-           document.getElementById('currentImage').src = ''; // Очищаем изображение
-           document.getElementById('currentText').innerText = ''; // Очищаем текст
-       }
-
-       document.getElementById('uploadButton').onclick = function () {
-           const trainingId = document.getElementById('trainingId').value;
-           const imageInput = document.getElementById('imageInput').files[0];
-
-           if (!imageInput) {
-               alert("Пожалуйста, выберите изображение для загрузки.");
-               return;
+       document.getElementById('prevStepButton').onclick = function () {
+           if (currentStep > 1) {
+               currentStep--; // Уменьшаем шаг
+               document.getElementById("currentStep").value = currentStep; // Обновляем скрытое поле
+               selectStep(currentStep); // Переход к предыдущему шагу
+           } else {
+               alert("Вы находитесь на первом шаге."); // Сообщение при попытке перейти назад на 1 шаг
            }
+       };
 
-           const formData = new FormData();
-           formData.append('image', imageInput);
-           formData.append('trainingId', trainingId);
-           formData.append('currentStep', currentStep);
+       document.getElementById('nextStepButton').onclick = function () {
+           if (currentStep < totalSteps) {
+               currentStep++; // Увеличиваем шаг
+               document.getElementById("currentStep").value = currentStep; // Обновляем скрытое поле
+               selectStep(currentStep); // Переход к следующему шагу
+           } else {
+               alert("Вы находитесь на последнем шаге."); // Сообщение при попытке перейти вперед на последний шаг
+           }
+       };
 
-           fetch(`/Admin/UploadImage`, {
-               method: 'POST',
-               body: formData
-           })
-           .then(response => response.json())
-           .then(data => {
-               if (data.imagePath) {
-                   document.getElementById('currentImage').src = data.imagePath; // Обновляем изображение для текущего шага
-                   document.getElementById('uploadMessage').innerText = "Изображение добавлено!";
-                      location.reload();
-               } else {
-                   document.getElementById('uploadMessage').innerText = "Ошибка при добавлении изображения.";
-               }
-           })
-           .catch(error => {
-               console.error('Ошибка при загрузке изображения:', error);
-           });
-       }
+          document.getElementById('addStepButton').onclick = function () {
+              // Запрос на добавление нового шага
+              const newStep = currentStep + 1;
+              currentStep = newStep;
+              document.getElementById("currentStep").value = currentStep;
+              addStep(newStep); // Вызов функции добавления шага
+          };
 
-       function selectStep(step) {
-           const trainingId = document.getElementById('trainingId').value; // Получаем ID тренинга
-           window.location.href = `/InteractiveLearning/InteractiveDetails?id=${trainingId}&step=${step}`;
-       }
+          function addStep(stepNum) {
+              const stepList = document.getElementById('stepList');
+              const stepItem = document.createElement('li');
+              stepItem.innerText = 'Шаг ' + stepNum;
+              stepItem.onclick = function () { selectStep(stepNum); }; // Делаем шаг кликабельным
+              stepList.appendChild(stepItem);
+          }
 
-       function loadCurrentDetail() {
+             function updateStepList() {
+                 const stepList = document.getElementById('stepList');
+                 const stepItem = document.createElement('li');
+                 stepItem.innerText = 'Шаг ' + currentStep;
+                 stepItem.onclick = function () { selectStep(currentStep); }; // Делаем шаг кликабельным
+                 stepList.appendChild(stepItem);
+             }
+
+             function clearCurrentDetail() {
+                 document.getElementById('currentImage').src = ''; // Очищаем изображение
+                 document.getElementById('currentText').innerText = ''; // Очищаем текст
+             }
+
+             document.getElementById('uploadButton').onclick = function () {
+                 const trainingId = document.getElementById('trainingId').value;
+                 const imageInput = document.getElementById('imageInput').files[0];
+
+                 if (!imageInput) {
+                     alert("Пожалуйста, выберите изображение для загрузки.");
+                     return;
+                 }
+
+                 const formData = new FormData();
+                 formData.append('image', imageInput);
+                 formData.append('trainingId', trainingId);
+                 formData.append('currentStep', currentStep);
+
+                 fetch(`/Admin/UploadImage`, {
+                     method: 'POST',
+                     body: formData
+                 })
+                 .then(response => response.json())
+                 .then(data => {
+                     if (data.imagePath) {
+                         document.getElementById('currentImage').src = data.imagePath; // Обновляем изображение для текущего шага
+                         document.getElementById('uploadMessage').innerText = "Изображение добавлено!";
+                            location.reload();
+                     } else {
+                         document.getElementById('uploadMessage').innerText = "Ошибка при добавлении изображения.";
+                     }
+                 })
+                 .catch(error => {
+                     console.error('Ошибка при загрузке изображения:', error);
+                 });
+             }
+
+             function selectStep(step) {
+                 const trainingId = document.getElementById('trainingId').value; // Получаем ID тренинга
+                 window.location.href = `/InteractiveLearning/InteractiveDetails?id=${trainingId}&step=${step}`;
+             }
+
+
+
+          function deleteStep(event, detailId) {
+                 event.stopPropagation();
+              const trainingId = document.getElementById('trainingId').value;
+
+              if (confirm("Вы уверены, что хотите удалить этот шаг?")) {
+                  fetch(`/Admin/DeleteStep?trainingId=${trainingId}&detailId=${detailId}`, {
+                      method: 'DELETE'
+                  })
+                  .then(response => {
+                      if (response.ok) {
+                          refreshStepList(); // Обновляем список шагов с сервера
+                             location.reload();
+                         } else {
+                          alert("Ошибка при удалении шага.");
+                      }
+                  })
+                  .catch(error => {
+                      console.error('Ошибка при удалении шага:', error);
+                      alert("Произошла ошибка.");
+                  });
+              }
+          }
+
+       function refreshStepList() {
            const trainingId = document.getElementById('trainingId').value;
 
-           fetch(`/GetDetailByStep?trainingId=${trainingId}&step=${currentStep}`)
+           fetch(`/Admin/GetInteractiveDetailsByTrainingId?trainingId=${trainingId}`)
                .then(response => response.json())
                .then(data => {
-                   console.log('Полученные данные:', data); // Для отладки
-                   if (data.image) {
-                       document.getElementById('currentImage').src = data.image; // Устанавливаем изображение
-                       document.getElementById('currentText').innerText = data.text || 'Шаг ' + currentStep;
-                   } else {
-                       document.getElementById('currentImage').src = ''; // Очищаем, если нет картинки
-                       document.getElementById('currentText').innerText = 'Шаг ' + currentStep;
-                   }
+                   const stepList = document.getElementById('stepList');
+                   stepList.innerHTML = ''; // Очищаем текущий список шагов
+                   totalSteps = data.length; // Обновляем общее количество шагов
+
+                   data.forEach((detail, index) => {
+                       detail.Step = index + 1; // Обновляем номер шага
+                       const stepItem = document.createElement('li');
+                       stepItem.classList.add('step-item'); // Делаем шаг кликабельным
+                       stepItem.innerText = 'Шаг ' + detail.Step;
+                       stepItem.onclick = function () { selectStep(detail.Step); };
+                       stepList.appendChild(stepItem);
+                   });
+
+                   currentStep = Math.min(currentStep, totalSteps); // Обновляем текущий шаг
+                   document.getElementById("currentStep").value = currentStep; // Обновляем скрытое поле
                })
                .catch(error => {
-                   console.error('Ошибка при загрузке деталей шага:', error);
+                   console.error('Ошибка при получении шагов:', error);
                });
        }
-
-    function deleteStep(detailId) {
-        const trainingId = document.getElementById('trainingId').value;
-
-        if (confirm("Вы уверены, что хотите удалить этот шаг?")) {
-            fetch(`/Admin/DeleteStep?trainingId=${trainingId}&detailId=${detailId}`, {
-                method: 'DELETE'
-            })
-            .then(response => {
-                if (response.ok) {
-                    refreshStepList(); // Обновляем список шагов с сервера
-                       location.reload();
-                } else {
-                    alert("Ошибка при удалении шага.");
-                }
-            })
-            .catch(error => {
-                console.error('Ошибка при удалении шага:', error);
-                alert("Произошла ошибка.");
-            });
-        }
-    }
-
-    function refreshStepList() {
-        const trainingId = document.getElementById('trainingId').value;
-
-        fetch(`/Admin/GetInteractiveDetailsByTrainingId?trainingId=${trainingId}`)
-            .then(response => response.json())
-            .then(data => {
-                const stepList = document.getElementById('stepList');
-                stepList.innerHTML = ''; // Очищаем текущий список шагов
- 
-                data.forEach((detail, index) => {
-                    // Пересчитываем номера шагов
-                    detail.Step = index + 1;
-                    const stepItem = document.createElement('li');
-                    stepItem.innerText = 'Шаг ' + detail.Step;
-                    stepItem.onclick = function () { selectStep(detail.Step); };
-                    stepList.appendChild(stepItem);
-                });
-
-                currentStep = data.length; // Обновляем текущий шаг
-                document.getElementById("currentStep").value = currentStep; // Обновляем скрытое поле
-            })
-            .catch(error => {
-                console.error('Ошибка при получении шагов:', error);
-            });
-    }
-
 
 
     // let currentStep = @Model.CurrentStep;
