@@ -200,8 +200,9 @@ namespace TrainingSection.Web.Controllers
                             existingParameters.Width = request.Parameters.Width;
                             existingParameters.Height = request.Parameters.Height;
                             existingParameters.Radius = request.Parameters.Radius;
-                            // Изменение цвета в формате RGB
-                            var rgb = hexToRgb(request.Parameters.Colour); // Функция конвертации
+                            // Проверка на null и установка цвета по умолчанию
+                            var color = string.IsNullOrEmpty(request.Parameters.Colour) ? "#000000" : request.Parameters.Colour;
+                            var rgb = hexToRgb(color);
                             existingParameters.Colour = $"{rgb.r},{rgb.g},{rgb.b}";
                             //existingParameters.Colour = request.Parameters.Colour;
                             existingParameters.Font_Size = request.Parameters.Font_Size;
@@ -222,7 +223,8 @@ namespace TrainingSection.Web.Controllers
                     }
                     else // Если buttonId == 0, создаем новый параметр
                     {
-                        var rgb = hexToRgb(request.Parameters.Colour);
+                        var color = string.IsNullOrEmpty(request.Parameters.Colour) ? "#000000" : request.Parameters.Colour;
+                        var rgb = hexToRgb(color);
                         var newParameters = new Parameters
                         {
                             Element = request.Parameters.Element,

@@ -29,7 +29,7 @@
         <ul id="elementList">
             @foreach (var param in Model.Parameters)
             {
-                <li onclick="highlightElement(@param.ID)">
+                <li onclick="highlightElement(@param.ID)" class="element-item">
                     <span style="color:@param.BorderColour;">
                         @param.Value (ID: @param.ID)
                     </span>
@@ -51,7 +51,7 @@
             <span id="radiusValue">10px</span>
         </div>
         <div class="color-control">
-            <label for="colorPicker">Цвет кнопки:</label>
+            <label for="colorPicker">Цвет фона:</label>
             <input type="color" id="colorPicker" value="#007bff" />
             <input type="range" id="opacityRange" min="0" max="100" value="100" />
             <span id="opacityValue">1.0</span>
@@ -70,8 +70,8 @@
         </div>
 
         <div class="text-control">
-            <label for="textInput">Текст кнопки:</label>
-            <input type="text" id="textInput" placeholder="Введите текст кнопки" />
+            <label for="textInput">Текст:</label>
+            <input type="text" id="textInput" placeholder="Введите текст" />
         </div>
         <div class="font-size-control">
             <label for="fontSizeRange">Размер шрифта:</label>
@@ -84,7 +84,7 @@
             <input type="text" id="linkInput" placeholder="Введите URL шага" />
         </div>
 
-        <button id="saveButton" class="btn btn-success">Сохранить кнопку</button>
+        <button id="saveButton" class="btn btn-success">Сохранить элемент</button>
     </div>
 </div>
 
@@ -107,7 +107,8 @@
             foreach (var param in Model.Parameters)
             {
                 var opacity = (double)param.Opacity / 100; // Opacity - это значение от 0 до 100
-                                                           // Преобразуем значение opacity в строку с точкой как разделителем
+
+                // Преобразуем значение opacity в строку с точкой как разделителем
                 var opacityString = opacity.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
                 var color = param.Colour; // цвет в формате RGB "r,g,b"
 
@@ -117,20 +118,39 @@
                 int g = int.Parse(rgbComponents[1]);
                 int b = int.Parse(rgbComponents[2]);
 
-                <button class="btn site-button" style="position: absolute;
-                       left: @(param.Coordinates_Y)px;
-                       top: @(param.Coordinates_X)px;
-                       width: @(param.Width)px;
-                       height: @(param.Height)px;
-                       border-radius: @(param.Radius)px;
-                       background-color: rgba(@(r), @(g), @(b), @(opacityString)); /* Устанавливаем только прозрачность фона */
-                       font-size: @(param.Font_Size)px;
-                       border: @(param.Border)px solid @(param.BorderColour);"
-                        data-id="@param.ID"
-                        data-link="@param.Link"
-                        oncontextmenu="showContextMenu(event, this);">
-                    @param.Value
-                </button>
+                if (param.Element == "button") // Отрисовываем кнопку
+                {
+                    <button class="btn site-button" style="position: absolute;
+                        left: @(param.Coordinates_Y)px;
+                        top: @(param.Coordinates_X)px;
+                        width: @(param.Width)px;
+                        height: @(param.Height)px;
+                        border-radius: @(param.Radius)px;
+                        background-color: rgba(@(r), @(g), @(b), @(opacityString));
+                        font-size: @(param.Font_Size)px;
+                        border: @(param.Border)px solid @(param.BorderColour);"
+                            data-id="@param.ID"
+                            data-link="@param.Link"
+                            oncontextmenu="showContextMenu(event, this);">
+                        @param.Value
+                    </button>
+                }
+                else if (param.Element == "div") // Отрисовываем текстовое поле
+                {
+                    <div class="site-text-field" style="position: absolute;
+                        left: @(param.Coordinates_Y)px;
+                        top: @(param.Coordinates_X)px;
+                        width: @(param.Width)px;
+                        height: @(param.Height)px;
+                        border: @(param.Border)px solid @(param.BorderColour);
+                        font-size: @(param.Font_Size)px;
+                        padding: 5px;
+                        box-sizing: border-box;
+                        overflow: hidden;"
+                         data-id="@param.ID">
+                        @param.Value
+                    </div>
+                }
             }
         }
     </div>
@@ -202,7 +222,7 @@
                                     listItem.style.cursor = 'pointer';
                                     listItem.setAttribute('data-id', param.id); // ДОБАВЛЕНО: ID для поиска
                                     listItem.onclick = function() {
-                                        highlightElement(param.id);
+                                        // highlightElement(param.id);
                                         editElement(null, param.id);
                                     };
                                     listItem.innerHTML = `
@@ -310,6 +330,12 @@
        let currentElement = null;
 
        function highlightElement(elementId) {
+              //Выключаем старый элемент, если он есть
+            if (currentElement && currentElement.dataset.id !== elementId.toString()) {
+                disableEditing(currentElement);
+                removeOldEventListeners();
+            }
+
             document.querySelectorAll('.site-button').forEach(btn => {
                 btn.classList.remove('highlight');
             });
@@ -328,26 +354,10 @@
                 }
             });
             console.log("Выбран элемент:", elementId);
-           // // Удаляем выделение с предыдущего элемента, если есть
-           // if (currentElement) {
-           //     currentElement.classList.remove('highlight');
-           // }
-
-           // // Ищем кнопку по ID
-           // currentElement = document.querySelector(`button[data-id='${elementId}']`);
-
-           // // Если элемент найден, добавляем класс выделения
-           // if (currentElement) {
-           //     currentElement.classList.add('highlight');
-           // } else {
-           //     console.error("Element not found for ID:", elementId);
-           // }
+           
        }
 
-       // function editAndHighlightElement(elementId) {
-       //     editElement(event, elementId); // Сначала редактируем элемент
-       //     highlightElement(elementId); // Затем выделяем его
-       // }
+       
 
 
     function makeDraggable(element) {
@@ -388,6 +398,7 @@
 
     function makeResizable(element) {
         const resizeHandle = document.createElement('div');
+        resizeHandle.className = 'resize-handle';
         resizeHandle.style.width = '10px';
         resizeHandle.style.height = '10px';
         resizeHandle.style.background = '#007bff';
@@ -444,10 +455,47 @@
         return '#' + toHex(r) + toHex(g) + toHex(b);
     }
 
-    function editElement(event, elementId) {
-        // Получаем текущий элемент из списка элементов
-           const elementToEdit = document.querySelector(`button[data-id='${elementId}']`);
+    function disableEditing(element) {
+        if (!element) return;
 
+        element.querySelectorAll('.resize-handle').forEach(h => h.remove());
+
+        element.classList.remove('highlight');
+
+        element.onmousedown = null;
+        element.style.cursor = 'default';
+    }
+
+    function removeOldEventListeners() {
+        const ids = ['textInput', 'fontSizeRange', 'colorPicker', 'opacityRange', 'borderThicknessRange', 'borderColorPicker'];
+        ids.forEach(id => {
+            const el = document.getElementById(id);
+            const clone = el.cloneNode(true); // Клонирование удаляет все привязанные .addEventListener
+            el.parentNode.replaceChild(clone, el);
+        });
+    }
+
+    function stopEditingCurrentElement() {
+        if (currentElement) {
+            // Убираем визуальные элементы редактирования
+            disableEditing(currentElement);
+            // Убираем старые события с ползунков
+            removeOldEventListeners();
+            // Снимаем класс выделения с кнопки
+            currentElement.classList.remove('highlight');
+            currentElement = null; // Обнуляем ссылку
+        }
+    }
+
+    function editElement(event, elementId) {
+        if (event) event.stopPropagation();
+        stopEditingCurrentElement();
+
+
+
+        // Получаем текущий элемент из списка элементов
+              const elementToEdit = document.querySelector(`button[data-id='${elementId}'], div.site-text-field[data-id='${elementId}']`);
+              if (!elementToEdit) return;
         // Установка текущего элемента для редактирования
         currentElement = elementToEdit;
 
@@ -488,7 +536,7 @@
 
         makeDraggable(currentElement);
         makeResizable(currentElement);
-
+           currentElement.classList.add('highlight'); // Визуальная рамка
         // Добавление обработчиков событий
         document.getElementById('textInput').addEventListener('input', updateText);
         document.getElementById('fontSizeRange').addEventListener('input', updateFontSize);
@@ -548,6 +596,33 @@
         console.log('CurrentStep:', currentStep);
     }
 
+       function addTextField() {
+           const newTextField = document.createElement('div');
+           newTextField.className = 'site-text-field';
+           newTextField.style.position = 'absolute';
+           newTextField.style.left = '100px';
+           newTextField.style.top = '200px';
+           newTextField.style.width = '150px';
+           newTextField.style.height = '40px';
+           newTextField.innerText = 'Текстовое поле'; 
+           newTextField.style.border = '1px solid #000';
+           newTextField.style.padding = '5px';
+           newTextField.style.boxSizing = 'border-box';
+           newTextField.style.overflow = 'hidden';
+           newTextField.dataset.id = '0'; 
+
+           const currentDetailCard = document.getElementById('currentDetailCard');
+
+           currentDetailCard.appendChild(newTextField);
+           makeDraggable(newTextField);
+           makeResizable(newTextField);
+           currentElement = newTextField; // Устанавливаем текущий элемент
+           // Переходим в режим редактирования
+           editElement(null, '0');
+       }
+
+       document.getElementById('addButton').onclick = addButton;
+       document.getElementById('addTextField').onclick = addTextField;
 
        function updateText() {
               if (currentElement) {
@@ -649,33 +724,7 @@
     document.getElementById('radiusRange').addEventListener('input', updateRadius);
     // document.getElementById('colorPicker').addEventListener('input', updateColor);
 
-    function addTextField() {
-        const newTextField = document.createElement('div');
-        newTextField.style.position = 'absolute';
-        newTextField.style.left = '100px';
-        newTextField.style.top = '200px';
-        newTextField.style.width = '150px';
-        newTextField.style.height = '30px';
-        newTextField.style.display = 'inline-block';
-
-        const textField = document.createElement('input');
-        textField.type = 'text';
-        textField.placeholder = 'Текстовое поле';
-        textField.style.width = '100%'; 
-        textField.style.height = '100%';
-        textField.style.boxSizing = 'border-box'; 
-
-        newTextField.appendChild(textField);
-        document.body.appendChild(newTextField);
-        makeDraggable(newTextField);
-        makeResizable(newTextField);
-        currentElement = newTextField;
-        updateRadius();
-        updateFontSize();
-    }
-
-    document.getElementById('addButton').onclick = addButton;
-    document.getElementById('addTextField').onclick = addTextField;
+    
 
 </script> 
 
@@ -690,12 +739,13 @@
         const elementId = currentElement ? parseInt(currentElement.dataset.id) || 0 : 0;
 
         if (!currentElement) {
-              alert("Пожалуйста, создайте кнопку перед сохранением.");
+              alert("Пожалуйста, создайте элемент перед сохранением.");
               return;
         }
 
           // Определение типа элемента (кнопка или текстовое поле)
           const isButton = currentElement.className.includes("site-button");
+          const isTextField = currentElement.classList.contains("site-text-field");
 
             // Получение значений дополнительных параметров
           const borderThickness = parseInt(currentElement.style.borderWidth) || 0; // Например, получение толщины границы
@@ -704,23 +754,23 @@
 
           const parameters = {
               ID: elementId,
-              Element: isButton ? "button" : "textField",
+              Element: isButton ? "button" : "div",
               Coordinates_X: currentElement.offsetTop,
               Coordinates_Y: currentElement.offsetLeft,
               Width: currentElement.offsetWidth,
               Height: currentElement.offsetHeight,
               Radius: document.getElementById('radiusRange').value,
-              Colour: isButton ? document.getElementById('colorPicker').value : null,
+                Colour: isButton ? document.getElementById('colorPicker').value : '#000000',
               Font_Size: parseInt(currentElement.style.fontSize) || parseInt(document.getElementById('fontSizeRange').value),
               Link: document.getElementById('linkInput').value,
               Value: currentElement.innerText || '',
-              ID_InteractiveDetails: 0, // Здесь добавьте свою логику, если нужно
+              ID_InteractiveDetails: 0, 
               Opacity: opacity, // Сохраняем значение прозрачности
               Border: borderThickness, // Сохраняем толщину
               BorderColour: borderColor // Сохраняем цвет границы
           };
-       
 
+            console.log('Parameters being sent:', parameters);
         try {
                 const response = await fetch(`/Admin/SaveButtonParameters?trainingId=${trainingId}&step=${currentStep}&buttonId=${elementId}`, {
               method: 'POST',
@@ -735,7 +785,7 @@
                   location.reload();
             } 
             else {
-                alert("Ошибка при сохранении кнопки.");
+                alert("Ошибка при сохранении эелемента.");
             }
         } catch (error) {
             console.error('Ошибка:', error);
