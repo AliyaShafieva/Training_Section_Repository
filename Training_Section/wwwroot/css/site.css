@@ -25,17 +25,37 @@ body {
     margin-bottom: 1000px;
     background-color: #f0f0f0; 
 }
-
+/* Базовое состояние шапки */
 header {
-    position: fixed; /* Фиксируем шапку */
-    top: 0; /* Привязываем к верхней части страницы */
-    left: 0;
-    right: 0; /* Задаем ширину на всю страницу */
-    z-index: 1000; /* Убедимся, что шапка находится поверх другого контента */
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+    transition: top 0.2s ease;
 }
-
-.container {
-    padding-top: 90px; /* Создаем отступ, чтобы основное содержимое не перекрывалось шапкой */
+/* Режим пользователя - скрываем шапку */
+.user-mode header {
+    position: fixed;
+    top: -70px; /* Отрицательное значение высоты шапки */
+}
+    /* Показываем при наведении на верхнюю область */
+    .user-mode header:hover,
+    .user-mode header.is-visible {
+        top: 0;
+    }
+/* Режим администратора - всегда видна */
+body:not(.user-mode) header {
+    position: fixed;
+    top: 0;
+}
+/*.row {
+    margin-top: 50px;
+}*/
+.col-md-12 {
+    margin-top: 90px;
+}
+}
+    .container {
+    padding-top: 20px; /* Создаем отступ, чтобы основное содержимое не перекрывалось шапкой */
 }
 
 /* Общие стили для текста в панели */
@@ -223,25 +243,122 @@ header {
     }
 
 
-
-
+/* Стили для режима администратора */
 .interactive-details-container {
     display: flex;
     flex-direction: column; /* Расположим карточки в столбик */
-    align-items: flex-start; /* Выравнивание карточек по центру */
-    gap: 40px; /* Расстояние между карточками */
-    margin-top: 60px;
+    align-items: flex-start; /* Выравнивание карточек по левому краю */
+    gap: 20px; /* Расстояние между карточками */
+    
+}
+
+/* Карточка в режиме администратора */
+.interactive-detail-card {
+    border: 1px solid #ccc; /* Граница карточки */
+    overflow: hidden; /* Прячем часть изображения, выходящую за пределы */
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Тень */
+    width: 950px; /* Ширина карточки на всю ширину контейнера */
+    position: relative;
+    display: inline-block;
+}
+
+/* Стили для режима пользователя */
+.user-mode .interactive-details-container {
+    position: fixed;
+    top: 0; /* Позиционирование от верхней части экрана */
+    left: 0;
+    width: 100%; /* Полная ширина */
+    height: 100%; /* Полная высота */
+    background-color: rgb(255, 255, 255);
+    display: flex; /* Полное использование flex для разметки */
+    flex-direction: column; /* Расположение элементов в столбик */
+    align-items: center; /* Центрирование элементов по горизонтали */
+    overflow: auto;
+}
+
+/* Карточка в режиме пользователя */
+.user-mode .interactive-detail-card {
+    width: 100%; /* Полная ширина карточки */
+    height: 100%; /* Полная высота карточки */
+    margin: 0; /* Убираем отступы */
+    border: none; /* Убираем границы */
+    box-shadow: none; /* Убираем тени */
+    position: relative; /* Позиционирование для кнопок */
+    overflow: auto;
+}
+
+/* Изображение на весь экран */
+.user-mode .interactive-detail-image {
+    width: 100%; /* Полная ширина */
+    height: auto; /* Автоматическая высота для сохранения пропорций */
+    max-height: 100vh; /* Максимальная высота - высота окна */
+    object-fit: contain; /* Сохранять пропорции и помещать изображение по центру */
+}
+
+/* Кнопки навигации */
+.user-mode .navigation-buttons {
+    position: absolute; /* Абсолютное позиционирование */
+    top: -12px; /* Отступ от верхней части */
+    left: 50%; /* Центрирование по горизонтали */
+    transform: translateX(-50%); /* Центрирование */
+    display: flex; /* Горизонтальная расположенность кнопок */
+    gap: 20px; /* Расстояние между кнопками */
+    z-index: 1; /* Поверх остальных элементов */
+}
+
+.navigation-buttons {
+    margin-top: 87px;
+    /*top: 60px;*/ /* Отступ от верхней части */
+    /*left: 50%;*/ /* Центрирование по горизонтали */
+    /*transform: translateX(-50%);*/ /* Центрирование */
+    /*display: flex;*/ /* Горизонтальная расположенность кнопок */
+    /*gap: 20px;*/ /* Расстояние между кнопками */
+    /*z-index: 1;*/ /* Поверх остальных элементов */
+}
+
+.editable-meta {
+    border: none;
+    background: transparent;
+    width: 45px; /* Подберите под размер текста */
+    font: inherit;
+    color: inherit;
+    text-align: right;
+    cursor: pointer;
+}
+
+    .editable-meta:focus {
+        border: 1px solid #007bff;
+        outline: none;
+        background: white;
+    }
+
+
+
+
+/*.site-text-field input {
+    font-size: inherit;*/ /* Наследует размер шрифта от родителя, который мы масштабируем в JS */
+/*}*/
+
+
+
+/*.interactive-details-container {
+    display: flex;
+    flex-direction: column;*/  /*Расположим карточки в столбик */
+    /*align-items: flex-start;*/  /*Выравнивание карточек по центру */
+    /*gap: 40px;*/  /*Расстояние между карточками */
+    /*margin-top: 60px;
 }
 
 .interactive-detail-card {
-    border: 1px solid #ccc; /* Граница карточки */
-    border-radius: 8px; /* Закругление углов */
-    overflow: hidden; /* Прячем часть изображения, выходящую за пределы */
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Тень */
-    width: 100%; /* Ширина карточки на всю ширину контейнера */
-    max-width: 950px; /* Максимальная ширина карточки */
-    position: relative; 
-}
+    border: 1px solid #ccc;*/  /*Граница карточки */
+    /*border-radius: 8px;*/  /*Закругление углов*/ 
+    /*overflow: hidden;*/  /*Прячем часть изображения, выходящую за пределы */
+    /*box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);*/  /*Тень */
+    /*width: 100%;*/  /*Ширина карточки на всю ширину контейнера */
+    /*max-width: 950px;*/  /*Максимальная ширина карточки */
+    /*position: relative;
+    display: inline-block;
+}*/
 
     /*.interactive-detail-card:hover {
         transform: scale(1.05);*/ /* Увеличиваем карточку при наведении */
@@ -284,17 +401,33 @@ header {
     }*/
 
 .sidebar {
-    background-color: #fff; /* Светлый фон для бокового меню */
-    padding: 20px; /* Отступы */
-    border-radius: 5px; /* Закругленные углы */
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Тень для глубины */
-    position: fixed; /* Фиксируем меню справа */
-    right: 0; /* Выровнять вправо */
-    top: 65px; /* Выровнять от верхней части страницы */
-    bottom: 0; /* Сжать до самого низа страницы */
-    overflow-y: auto; /* Прокрутка если содержимое превышает высоту */
-    width: 360px;
+    position: fixed;
+    right: 0;
+    top: 65px;
+    bottom: 0;
+    width: 375px;
+    min-width: 375px;
+    max-width: 800px;
+    background-color: #fff;
+    box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    z-index: 1000;
+    overflow:auto;
 }
+
+.resizer-handle {
+    position: absolute;
+    left: -5px;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    cursor: col-resize;
+    z-index: 1005;
+}
+
+    .resizer-handle:hover {
+        background: rgba(0, 123, 255, 0.2);
+    }
 
 .sidebar-menu {
     list-style-type: none; /* Убираем маркеры списка */
@@ -455,8 +588,196 @@ input:checked + .switch {
     box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
     z-index: 999;
 }
+.resize-handle {
+    width: 10px;
+    height: 10px;
+    background: #007bff;
+    cursor: nwse-resize;
+    position: absolute;
+    z-index: 1000;
+}
+
 #elementList li.active-item {
     background-color: #e7f1ff;
     /*border-left: 4px solid #007bff;*/
     font-weight: bold;
+}
+
+/*.site-text-field {
+    background-color: white;*/ /* Обязательно */
+    /*border: 1px solid #000;*/ /* Цвет контура по умолчанию */
+    /*border-radius: 8px;  Или другое значение по умолчанию */
+    /*box-shadow: none;*/ /* Можно добавить тень, если нужно */
+/*}*/
+.darken-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: none;
+    z-index: 10;
+    pointer-events: none; /* Пропускать клики */
+    mix-blend-mode: multiply;
+}
+    .darken-overlay.active .site-button {
+        background-color: rgba(0, 0, 0, 0); /* Устанавливаем прозрачный фон */
+        pointer-events: auto; /* Включаем клики для кнопок */
+    }
+/* Исключаем кнопки и текстовые поля из затемнения */
+/*.navigation-buttons,
+.image-upload-container,*/
+.site-text-field,
+.site-button,
+.dropdown-wrapper { /* Добавили условие для site-button */
+    position: relative;
+    z-index: 20; /* Убедитесь, что они выше наложения */
+}
+/* Контейнер для вырезов внутри затемнения */
+.cutout-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    mix-blend-mode: normal;
+}
+
+.cutout {
+    position: absolute;
+    background-color: white; /* Цвет не важен */
+    /*mix-blend-mode: destination-out;*/ /* Вырезает всё, что под ним */
+}
+
+.btn-icon {
+    background: none;
+/*    width: 100%;*/
+    /* border: 1px solid #ccc;
+    border-radius: 5px;
+    /*cursor: pointer;
+    transition: background 0.2s;*/
+}
+
+    .btn-icon:hover {
+        background: #e9ecef;
+/*        width: 100%;*/
+    }
+
+    .btn-icon img {
+        width: 50px;  Укажите нужный размер 
+        height: 30px;
+        margin-right: 15px;
+
+    }
+
+.btn-icon-delete {
+    background: none;
+    border: none;
+    padding: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 10px;
+    transition: transform 0.2s;
+}
+
+    .btn-icon-delete:hover {
+        transform: scale(1.1); /* Легкое увеличение при наведении */
+    }
+
+.grow-wrap {
+/*    display: grid;*/
+    width: 100%; /* Убедитесь, что ширина заполнена */
+}
+/*.grow-wrap::after {*/
+    /* Добавляем пустой символ для корректной отрисовки последней строки */
+    /*content: attr(data-replicated-value) " ";
+    white-space: pre-wrap;
+    visibility: hidden;*/
+    /* Важно: эти свойства должны дублировать стили textarea */
+    /*padding: 8px;
+    font: inherit; 
+    border: 1px solid transparent; 
+}*/
+    .grow-wrap > textarea {
+        width: 100%;
+        grid-area: 1 / 1 / 2 / 2;
+        padding: 8px;
+        font: inherit;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+/*        resize: none;*/
+        /* Добавляем лимит высоты */
+        max-height: 200px; /* Примерно на 6-8 строк */
+        /* Разрешаем прокрутку, если контент больше высоты */
+        overflow-y: auto;
+    }
+/*.grow-wrap > textarea {
+    width: 100%;
+    grid-area: 1 / 1 / 2 / 2;
+    padding: 8px;
+    font: inherit;*/ /* Берет шрифт от родителя */
+    /*border: 1px solid #ccc;
+    border-radius: 4px;
+    resize: none;
+    overflow: hidden;
+}*/
+
+.tip-control {
+    display: none; /* Скрыто по умолчанию */
+}
+
+.site-tip {
+    position: relative;
+}
+
+.tip-tail {
+    position: absolute;
+    width: 0;
+    height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-bottom: 35px solid black;
+    transition: all 0.2s ease;
+    z-index: 9;
+
+}
+.site-tip .tip-tail {
+    /* Значение по умолчанию 50% */
+    --tail-pos: 50%;
+}
+
+.site-tip.tail-top .tip-tail {
+    bottom: 100%;
+    left: var(--tail-pos);
+    transform: translateX(-50%) rotate(0deg);
+}
+
+.site-tip.tail-bottom .tip-tail {
+    top: 100%;
+    left: var(--tail-pos);
+    transform: translateX(-50%) rotate(180deg);
+}
+
+.site-tip.tail-left .tip-tail {
+    right: 100%;
+    top: var(--tail-pos);
+    transform: translateY(-50%) rotate(-90deg);
+}
+
+.site-tip.tail-right .tip-tail {
+    left: 100%;
+    top: var(--tail-pos);
+    transform: translateY(-50%) rotate(90deg);
+}
+
+
+
+#imageContextMenu {
+    position: fixed !important; /* Вместо absolute - привязка к окну целиком */
+    z-index: 9999 !important;
+    /* Вместо top: 30px, будем вычислять позицию через JS */
 }

@@ -211,7 +211,8 @@ namespace TrainingSection.Web.Controllers
                             existingParameters.Opacity = request.Parameters.Opacity;
                             existingParameters.Border = request.Parameters.Border;
                             existingParameters.BorderColour = request.Parameters.BorderColour;
-
+                            existingParameters.Options = request.Parameters.Options;
+                            existingParameters.TailPosition = request.Parameters.TailPosition;
                             // Сохранение изменений
                             await _trainingRepository.UpdateParametersAsync(existingParameters);
                             Console.WriteLine("Button parameters updated successfully.");
@@ -242,6 +243,8 @@ namespace TrainingSection.Web.Controllers
                             Opacity = request.Parameters.Opacity,
                             Border = request.Parameters.Border,
                             BorderColour = request.Parameters.BorderColour,
+                            Options = request.Parameters.Options,
+                            TailPosition = request.Parameters.TailPosition,
                         };
 
                         // Сохранение нового параметра кнопки
@@ -310,6 +313,49 @@ namespace TrainingSection.Web.Controllers
             }
 
             return Json(parameters);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AddDarkenOverlay(int trainingId, int step)
+        {
+            // Проверка на существование записи для текущего шага
+            var existingDetail = await _trainingRepository.GetDetailByStepAsync(trainingId, step);
+            Console.WriteLine($"Request Parameters:  , TrainingId={trainingId}, Step={step}");
+
+            if (existingDetail != null)
+            {
+                // Обновление существующей записи в БД
+                existingDetail.Darken_overlay = "rgba(0, 0, 0, 0.5)"; // устанавливаем затемнение
+
+                await _trainingRepository.UpdateInteractiveDetailAsync(existingDetail);
+            }
+            else
+            {
+                // Создание нового объекта Interactive_Details
+                var newDetail = new Interactive_Details
+                {
+                    ID_Training = trainingId,
+                    Step = step,
+                    Darken_overlay = "rgba(0, 0, 0, 0.5)" // сохраняем затемнение
+                };
+
+                await _trainingRepository.AddInteractiveDetailAsync(newDetail);
+            }
+
+            return Json(new { success = true });
+        }
+        [HttpPost]
+        public async Task<IActionResult> RemoveDarkenOverlay(int trainingId, int step)
+        {
+            var existingDetail = await _trainingRepository.GetDetailByStepAsync(trainingId, step);
+
+            if (existingDetail != null)
+            {
+                existingDetail.Darken_overlay = null; // Убираем затемнение
+                await _trainingRepository.UpdateInteractiveDetailAsync(existingDetail);
+            }
+
+            return Json(new { success = true });
         }
 
     }

@@ -24,7 +24,9 @@
                 </div>
             </div>
         </div>
+
         <div class="col-md-4 sidebar" id="sidebarMenu">
+            <div class="resizer-handle"></div>
             <!-- Боковое меню -->
             <h3>Обучения</h3>
             <button class="btn-edit" data-bs-toggle="modal" data-bs-target="#createModal">Добавить новое обучение</button>
@@ -32,19 +34,23 @@
                 @foreach (var training in Model)
                 {
                     <li>
-                        <span>
-                            @training.TrainingName
-                            <button class="btn-edit" data-bs-toggle="modal" data-bs-target="#editModal"
-                                    data-id="@training.ID"
-                                    data-name="@training.TrainingName">
-                                Редактировать
-                            </button>
-                            <button class="btn-delete" data-bs-toggle="modal" data-bs-target="#deleteModal"
-                                    data-id="@training.ID"
-                                    data-name="@training.TrainingName">
-                                Удалить
-                            </button>
-                        </span>
+                        <div style="cursor: pointer; display: flex; justify-content: space-between; align-items: center; ">
+                            <span style="text-overflow: ellipsis; overflow: hidden; margin-right: 20px; white-space: nowrap;">
+                                @training.TrainingName
+                            </span>
+                            <div style="width: 70px; flex-shrink: 0; display: flex; align-items: center;">
+                                <button class="btn-edit" data-bs-toggle="modal" data-bs-target="#editModal"
+                                        data-id="@training.ID"
+                                        data-name="@training.TrainingName" style="border: none; background: none;">
+                                    <img src="/image/i-edit.png" alt="Редактировать" style="width: 20px; height: 20px; display: block; margin-right: 10px; ">
+                                </button>
+                                <button class="btn-delete" data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                        data-id="@training.ID"
+                                        data-name="@training.TrainingName" style="border: none; background: none;">
+                                    <img src="/image/урна-2.png" alt="Удалить" style="width: 20px; height: 20px; display: block; margin-right: 20px;">
+                                </button>
+                            </div>
+                        </div>
                     </li>
                 }
             </ul>
@@ -126,6 +132,27 @@
 </div>
 
 @section Scripts {
+    <script>
+        const sidebar = document.getElementById('sidebarMenu');
+        const resizer = document.querySelector('.resizer-handle');
+        resizer.addEventListener('mousedown', function(e) {
+            document.addEventListener('mousemove', resize);
+            document.addEventListener('mouseup', stopResizing);
+        });
+        function resize(e) {
+            // Ширина = ширина окна минус позиция мыши (т.к. прижато к правому краю)
+            const newWidth = window.innerWidth - e.clientX;
+            if (newWidth > 250 && newWidth < 800) {
+                sidebar.style.width = newWidth + 'px';
+            }
+        }
+        function stopResizing() {
+            document.removeEventListener('mousemove', resize);
+            document.removeEventListener('mouseup', stopResizing);
+        }
+    </script>
+
+
     <script>
         document.getElementById('saveTraining').addEventListener('click', async () => {
             const name = document.getElementById('trainingName').value;

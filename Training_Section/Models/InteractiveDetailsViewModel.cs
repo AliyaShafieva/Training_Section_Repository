@@ -9,6 +9,7 @@ namespace Training_Section.Models
         public int CurrentStep { get; set; }
         public Interactive_Details CurrentDetail { get; set; }
         public IEnumerable<Parameters> Parameters { get; set; } // Новый массив параметров
+        public string CurrentImageName { get; set; } // Имя текущего изображения
     }
 
 }

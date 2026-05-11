@@ -51,14 +51,20 @@ namespace TrainingSection.Web.Controllers
                 ? await _trainingRepository.GetParametersByDetailId(currentDetail.ID)
                 : Enumerable.Empty<Parameters>();
 
+            // Извлекаем имя изображения
+            var imageName = Path.GetFileName(currentDetail.Image);
+
             var viewModel = new InteractiveDetailsViewModel
             {
                 Training = training,
                 Details = interactiveDetails,
                 CurrentStep = currentStep,
                 CurrentDetail = currentDetail,
-                Parameters = parameters // Добавляем параметры в модель представления
+                Parameters = parameters, // Добавляем параметры в модель представления
+                CurrentImageName = imageName // Передаем имя изображения в модель
             };
+
+            ViewData["CurrentTrainingName"] = training.TrainingName;
 
             return View(viewModel);
         }

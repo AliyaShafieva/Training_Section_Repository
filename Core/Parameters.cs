@@ -17,5 +17,7 @@
         public int Opacity { get; set; }
         public int Border { get; set; }
         public string BorderColour { get; set; }
+        public string Options { get; set; }
+        public string TailPosition { get; set; }
     }
 }

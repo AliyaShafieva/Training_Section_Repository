@@ -2,6 +2,9 @@
     var isInteractive = ViewData["CurrentController"]?.ToString() == "InteractiveLearning";
     var isAdmin = ViewData["CurrentController"]?.ToString() == "Admin";
     var isAdminMode = ViewData["IsAdminMode"] != null && (bool)ViewData["IsAdminMode"];
+    var currentTrainingName = ViewData["CurrentTrainingName"] ?? ""; // Получаем название текущего обучения
+    var isCurrentInteractive = isInteractive && ViewData["CurrentAction"]?.ToString() == "Index"; // Проверяет, находится ли пользователь на "Интерактивное обучение"
+    var isCurrentDetails = isInteractive && ViewData["CurrentAction"]?.ToString() == "InteractiveDetails"; // Проверяет, находится ли пользователь на "InteractiveDetails"
 }
 
 <!DOCTYPE html>
@@ -29,13 +32,13 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link @(isInteractive ? "text-primary" : "text-dark")" asp-area="" asp-controller="InteractiveLearning" asp-action="Index">Интерактивное обучение</a>
+                            <a class="nav-link @(isCurrentInteractive ? "text-primary" : "text-dark")" asp-area="" asp-controller="InteractiveLearning" asp-action="Index">Интерактивное обучение</a>
                         </li>
                         <li class="nav-item">
                             <span class="nav-link text-dark" style="pointer-events: none;"> / </span>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link @(isAdmin ? "text-primary" : "text-dark")" asp-area="" asp-controller="Admin" asp-action="Index">Администратор</a>
+                            <a class="nav-link @(isCurrentDetails ? "text-primary" : "text-dark")" asp-area="" asp-controller="InteractiveLearning" asp-action="InteractiveDetails">@currentTrainingName</a>
                         </li>
                     </ul>
                     <!-- Переключатель режима -->
@@ -70,21 +73,25 @@
 
             if (isAdminMode) {
                 // Если переключение на администратора, показываем боковое меню и все элементы
-                document.getElementById('sidebarMenu').style.display = 'block';
-                document.querySelector('.image-upload-container').style.display = 'block'; // Показываем контейнер загрузки изображений
+                document.body.classList.remove('user-mode'); 
+                document.getElementById('sidebarMenu').style.display = 'block'; 
+                // document.querySelector('.image-upload-container').style.display = 'block'; 
                 const buttons = document.querySelectorAll('.interactive-detail-card .site-button');
                 buttons.forEach(button => {
-                    button.style.display = 'block'; // Показываем кнопки
-                    button.disabled = false;  // Включаем кнопки
+                    button.style.display = 'block'; 
+                    button.disabled = false;  
                 });
+                updateElementPositions(); // сбросит стили в исходные
             } else {
                 // Если переключение на пользователя, скрываем боковое меню, но оставляем кнопки активными
+                document.body.classList.add('user-mode'); 
                 document.getElementById('sidebarMenu').style.display = 'none';
-                document.querySelector('.image-upload-container').style.display = 'none'; // Скрываем контейнер загрузки изображений
+                // document.querySelector('.image-upload-container').style.display = 'none'; 
                 const buttons = document.querySelectorAll('.interactive-detail-card .site-button');
                 buttons.forEach(button => {
-                    button.disabled = false; // Оставляем кнопки активными
+                    button.disabled = false; 
                 });
+                updateElementPositions(); // обновит стили
             }
         });
 
@@ -97,16 +104,62 @@
             if (mode === 'user') {
                 document.body.classList.add('user-mode');
                 document.getElementById('sidebarMenu').style.display = 'none';
-                document.querySelector('.image-upload-container').style.display = 'none'; // Скрываем контейнер загрузки изображений
+              /*   document.querySelector('.image-upload-container').style.display = 'none';  */// Скрываем контейнер загрузки изображений
                 const buttons = document.querySelectorAll('.interactive-detail-card .site-button');
                 buttons.forEach(button => {
-                    button.disabled = false; // Оставляем кнопки активными
+                    button.disabled = false; 
                 });
+                updateElementPositions();
             } else {
+                document.body.classList.remove('user-mode');
                 document.getElementById('sidebarMenu').style.display = 'block';
-                document.querySelector('.image-upload-container').style.display = 'block'; // Показываем контейнер загрузки изображений
+                /* document.querySelector('.image-upload-container').style.display = 'block';  */// Показываем контейнер загрузки изображений
             }
         };
+
+        function updateElementPositions() {
+            const img = document.getElementById('currentImage');
+            const isUserMode = document.body.classList.contains('user-mode');
+            // Берем ширину картинки как эталон 950px в админке
+            const baseWidth = 950;
+            const currentImgWidth = img.offsetWidth;
+
+            // Вычисляется масштаб относительно ширины картинки
+            const scale = isUserMode ? (currentImgWidth / baseWidth) : 1;
+
+            
+            if (currentImgWidth === 0) return;
+            const elements = document.querySelectorAll('.site-button, .site-text-field, .dropdown-wrapper, .site-tip');
+
+            elements.forEach(el => {
+                const coords = el.getAttribute('data-coordinates').split(',');
+                const origY = parseFloat(coords[0]); //  Left
+                const origX = parseFloat(coords[1]); //  Top
+
+                const origW = parseFloat(el.getAttribute('data-width'));
+                const origH = parseFloat(el.getAttribute('data-height'));
+                const origFS = parseFloat(el.getAttribute('data-fs'));
+                if (isUserMode) {
+                    el.style.left = (origY * scale) + 'px';
+                    el.style.top = (origX * scale) + 'px';
+                    el.style.width = (origW * scale) + 'px';
+                    el.style.height = (origH * scale) + 'px';
+                    el.style.fontSize = (origFS * scale) + 'px';
+                } else {
+                    // Сброс
+                    el.style.left = origY + 'px';
+                    el.style.top = origX + 'px';
+                    el.style.width = origW + 'px';
+                    el.style.height = origH + 'px';
+                    el.style.fontSize = origFS + 'px';
+                }
+            });
+            if (document.querySelector('.darken-overlay').style.display === 'block') {
+                updateCutouts();
+            }
+        }
+
+        window.addEventListener('resize', updateElementPositions);
 
         // JavaScript для модальных окон
         $('#createModal').on('show.bs.modal', function () {

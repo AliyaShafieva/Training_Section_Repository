@@ -113,7 +113,7 @@ namespace Infrastructure
 
         public async Task UpdateInteractiveDetailAsync(Interactive_Details detail)
         {
-            var sql = "UPDATE public.\"InteractiveDetails\" SET \"Step\" = @Step, \"Image\" = @Image, \"Text\" = @Text WHERE \"ID\" = @ID";
+            var sql = "UPDATE public.\"InteractiveDetails\" SET \"Step\" = @Step, \"Image\" = @Image, \"Text\" = @Text, \"Darken_overlay\" = @Darken_overlay WHERE \"ID\" = @ID";
             await _db.ExecuteAsync(sql, detail);
         }
 
@@ -128,9 +128,9 @@ namespace Infrastructure
         {
             var sql = @"
             INSERT INTO public.""Parameters"" 
-                (""Element"", ""Coordinates_X"", ""Coordinates_Y"", ""Width"", ""Height"", ""Radius"", ""Colour"", ""Font_Size"", ""Link"", ""Value"", ""ID_InteractiveDetails"", ""Opacity"", ""Border"", ""BorderColour"") 
+                (""Element"", ""Coordinates_X"", ""Coordinates_Y"", ""Width"", ""Height"", ""Radius"", ""Colour"", ""Font_Size"", ""Link"", ""Value"", ""ID_InteractiveDetails"", ""Opacity"", ""Border"", ""BorderColour"", ""Options"", ""TailPosition"") 
             VALUES 
-                (@Element, @Coordinates_X, @Coordinates_Y, @Width, @Height, @Radius, @Colour, @Font_Size, @Link, @Value, @ID_InteractiveDetails, @Opacity, @Border, @BorderColour) 
+                (@Element, @Coordinates_X, @Coordinates_Y, @Width, @Height, @Radius, @Colour, @Font_Size, @Link, @Value, @ID_InteractiveDetails, @Opacity, @Border, @BorderColour, @Options, @TailPosition) 
                  RETURNING ""ID""";
 
             return await _db.ExecuteScalarAsync<int>(sql, parameters);
@@ -164,7 +164,9 @@ namespace Infrastructure
                 ""Value"" = @Value,
                 ""Opacity"" = @Opacity,
                 ""Border"" = @Border,
-                ""BorderColour"" = @BorderColour
+                ""BorderColour"" = @BorderColour,
+                ""Options"" = @Options,
+                ""TailPosition"" = @TailPosition
             WHERE ""ID"" = @ID"; 
 
             await _db.ExecuteAsync(sql, parameters);
