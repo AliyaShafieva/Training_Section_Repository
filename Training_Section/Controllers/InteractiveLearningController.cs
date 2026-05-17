@@ -17,83 +17,142 @@ namespace TrainingSection.Web.Controllers
         public async Task<IActionResult> Index()
         {
             ViewData["CurrentController"] = "InteractiveLearning";
-            var trainings = await _trainingRepository.GetAllTrainingsAsync();
+            var trainings = (await _trainingRepository.GetAllTrainingsAsync()).ToList();
+
+            foreach (var training in trainings)
+            {
+                // 1. Ищем первый шаг для каждого обучения
+                var firstDetail = await _trainingRepository.GetDetailByStepAsync(training.ID, 1);
+
+                if (firstDetail != null)
+                {
+                    // 2. Ищем связь InteractiveDetails для этого шага
+                    var interactive = await _trainingRepository.GetInteractiveDetailsByStepAsync(firstDetail.ID);
+
+                    if (interactive != null && interactive.ID_Image > 0)
+                    {
+                        // 3. Получаем саму картинку
+                        var image = await _trainingRepository.GetImageByIdAsync(interactive.ID_Image);
+                        training.FirstStepImageUrl = image?.NameImage ?? "/image/default-preview.png";
+                    }
+                    else
+                    {
+                        training.FirstStepImageUrl = "/image/default-preview.png";
+                    }
+                }
+                else
+                {
+                    training.FirstStepImageUrl = "/image/default-preview.png";
+                }
+            }
             return View(trainings);
         }
 
         public async Task<IActionResult> InteractiveDetails(int id, int? step)
         {
             var training = await _trainingRepository.GetTrainingByIdAsync(id);
-            if (training == null)
+            if (training == null) return NotFound();
+
+            var detailsList = await _trainingRepository.GetStepTrainingByTrainingIdAsync(id);
+            var currentStep = step ?? 1;
+
+            var stepDetail = detailsList.FirstOrDefault(d => d.Step == currentStep);
+            if (stepDetail == null)
             {
-                return NotFound();
+                stepDetail = new StepTraining { ID_Training = training.ID, Step = currentStep };
+                await _trainingRepository.AddStepTrainingAsync(stepDetail);
+                stepDetail = await _trainingRepository.GetDetailByStepAsync(training.ID, currentStep);
             }
+            // 1. ПОЛУЧАЕМ ВСЕ СВЯЗИ ДЛЯ ШАГА
+            var allInteractiveDetails = await _trainingRepository.GetAllInteractiveDetailsByStepIdAsync(stepDetail.ID);
 
-            var interactiveDetails = await _trainingRepository.GetInteractiveDetailsByTrainingIdAsync(training.ID);
-
-            
-
-            var currentStep = step ?? 1; // Если step не задан, используем 1 как значение по умолчанию
-
-            Interactive_Details currentDetail = await _trainingRepository.GetDetailByStepAsync(training.ID, currentStep);
-
-            // Если currentDetail равен null, создаем новую пустую деталь
-            if (currentDetail == null)
+            // 2. ЗАГРУЖАЕМ ВСЕ КАРТИНКИ ДЛЯ ЭТИХ СВЯЗЕЙ
+            var imageList = new List<Image>();
+            foreach (var d in allInteractiveDetails)
             {
-                currentDetail = new Interactive_Details
-                {
-                    Image = "", // Пустая картинка
-                    Text = $"Шаг {currentStep}" // Сообщение по умолчанию
-                };
+                var img = await _trainingRepository.GetImageByIdAsync(d.ID_Image);
+                if (img != null) imageList.Add(img);
             }
-
-            var parameters = currentDetail != null
-                ? await _trainingRepository.GetParametersByDetailId(currentDetail.ID)
-                : Enumerable.Empty<Parameters>();
-
-            // Извлекаем имя изображения
-            var imageName = Path.GetFileName(currentDetail.Image);
-
+            // 3. ПОЛУЧАЕМ ОСНОВНУЮ КАРТИНКУ (для текущего предпросмотра)
+            var interactiveDetails = await _trainingRepository.GetInteractiveDetailsByStepAsync(stepDetail.ID);
+            Image image = null;
+            if (interactiveDetails != null && interactiveDetails.ID_Image > 0)
+            {
+                image = await _trainingRepository.GetImageByIdAsync(interactiveDetails.ID_Image);
+            }
+            // 4. ПОЛУЧАЕМ ПАРАМЕТРЫ
+            var parameters = await _trainingRepository.GetParametersByDetailId(stepDetail.ID);
+            // 5. СОБИРАЕМ VIEWMODEL
             var viewModel = new InteractiveDetailsViewModel
             {
                 Training = training,
-                Details = interactiveDetails,
+                Details = detailsList,
                 CurrentStep = currentStep,
-                CurrentDetail = currentDetail,
-                Parameters = parameters, // Добавляем параметры в модель представления
-                CurrentImageName = imageName // Передаем имя изображения в модель
+                CurrentStepDetail = stepDetail,
+                InteractiveDetails = interactiveDetails ?? new InteractiveDetails(),
+                CurrentImage = image ?? new Image { NameImage = "/image/default-preview.png" },
+                Parameters = parameters,
+                AllAvailableImages = imageList // !!! ТЕПЕРЬ ВСЕ КАРТИНКИ ПОПАДАЮТ В ПРЕДСТАВЛЕНИЕ !!!
             };
-
             ViewData["CurrentTrainingName"] = training.TrainingName;
-
             return View(viewModel);
         }
+        //var training = await _trainingRepository.GetTrainingByIdAsync(id);
+        //if (training == null)
+        //{
+        //    return NotFound();
+        //}
 
-        // Добавляем метод HexToRgb
-        private (int r, int g, int b) HexToRgb(string hex)
+        //var interactiveDetails = await _trainingRepository.GetInteractiveDetailsByTrainingIdAsync(training.ID);
+
+
+
+        //var currentStep = step ?? 1; // Если step не задан, используем 1 как значение по умолчанию
+
+        //Interactive_Details currentDetail = await _trainingRepository.GetDetailByStepAsync(training.ID, currentStep);
+
+        //// Если currentDetail равен null, создаем новую пустую деталь
+        //if (currentDetail == null)
+        //{
+        //    currentDetail = new Interactive_Details
+        //    {
+        //        Image = "", // Пустая картинка
+        //        //Text = $"Шаг {currentStep}" // Сообщение по умолчанию
+        //    };
+        //}
+
+        //var parameters = currentDetail != null
+        //    ? await _trainingRepository.GetParametersByDetailId(currentDetail.ID)
+        //    : Enumerable.Empty<Parameters>();
+
+        //// Извлекаем имя изображения
+        //var imageName = Path.GetFileName(currentDetail.Image);
+
+        //var viewModel = new InteractiveDetailsViewModel
+        //{
+        //    Training = training,
+        //    Details = interactiveDetails,
+        //    CurrentStep = currentStep,
+        //    CurrentDetail = currentDetail,
+        //    Parameters = parameters, // Добавляем параметры в модель представления
+        //    CurrentImageName = imageName // Передаем имя изображения в модель
+        //};
+
+        //ViewData["CurrentTrainingName"] = training.TrainingName;
+
+        //return View(viewModel);
+
+        [HttpGet]
+        public async Task<IActionResult> GetImageByResolution(int stepId, string resolution)
         {
-            hex = hex.Replace("#", "");
-            int r = 0, g = 0, b = 0;
-
-            if (hex.Length == 6)
+            var details = await _trainingRepository.GetInteractiveDetailsByStepAndResAsync(stepId, resolution);
+            if (details != null && details.ID_Image > 0)
             {
-                r = Convert.ToInt32(hex.Substring(0, 2), 16);
-                g = Convert.ToInt32(hex.Substring(2, 2), 16);
-                b = Convert.ToInt32(hex.Substring(4, 2), 16);
+                var image = await _trainingRepository.GetImageByIdAsync(details.ID_Image);
+                return Json(new { path = image.NameImage });
             }
-            else if (hex.Length == 3)
-            {
-                r = Convert.ToInt32(hex[0].ToString() + hex[0].ToString(), 16);
-                g = Convert.ToInt32(hex[1].ToString() + hex[1].ToString(), 16);
-                b = Convert.ToInt32(hex[2].ToString() + hex[2].ToString(), 16);
-            }
-
-            return (r, g, b);
+            return Json(new { path = "/image/default-preview.png" });
         }
-
-
-
-
 
     }
 }

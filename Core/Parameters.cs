@@ -13,7 +13,7 @@
         public int Font_Size { get; set; }
         public string Link { get; set; }
         public string Value { get; set; }
-        public int ID_InteractiveDetails { get; set; }
+        public int ID_StepTraining { get; set; }
         public int Opacity { get; set; }
         public int Border { get; set; }
         public string BorderColour { get; set; }

@@ -6,7 +6,6 @@ namespace Training_Section.Models
     {
         public Parameters Parameters { get; set; }
 
-  
     }
 
 }

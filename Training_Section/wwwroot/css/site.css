@@ -58,17 +58,82 @@ body:not(.user-mode) header {
     padding-top: 20px; /* Создаем отступ, чтобы основное содержимое не перекрывалось шапкой */
 }
 
-/* Общие стили для текста в панели */
-.interactive-training-card-name {
-    /*width: calc(100% - 135px);*/ /* Для корректного отображения */
-    max-width: 1500px; /* Ограничение ширины */
-    word-break: break-word; /* Перенос слов */
-    font-size: 19px; /* Размер шрифта */
-    font-weight: 500; /* Жирный шрифт */
-    color: #2d307f; /* Цвет текста */
-    padding: 10px; /* Отступ для текста */
-    text-align: center; /* Центрируем текст */
+.interactive-training-card {
+    position: relative;
+    display: flex;
+    flex-direction: row; /* Меняем на row (в строку) */
+    align-items: center; /* Выравниваем элементы по вертикальной оси */
+    width: calc(48% - 10px); /* Немного уменьшил ширину, чтобы влезло двое в ряд */
+    min-height: 100px;
+    padding: 15px;
+    margin: 10px;
+    background-color: #fff;
+    box-shadow: 0 0 20px rgba(228, 234, 233, 0.4);
+    border: 0.25rem solid transparent;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: transform 0.3s, box-shadow 0.3s;
+    text-decoration: none; /* Убираем подчеркивание ссылки */
 }
+    /*Эффект наведения на панель*/
+    .interactive-training-card:hover {
+        transform: translateY(-5px); /*Поднимает панель при наведении*/
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.2); /*Увеличивает тень при наведении*/
+    }
+/* Настраиваем текстовую область */
+.interactive-training-card-name {
+    flex: 1; /* Занимает всё доступное место справа от картинки */
+    font-size: 19px;
+    font-weight: 500;
+    color: #2d307f;
+    padding-left: 20px; /* Отступ от картинки */
+    text-align: left; /* Текст теперь слева */
+    word-break: break-word;
+}
+/* Контейнер для картинки (миниатюры) */
+.interactive-training-preview {
+    position: relative;
+    flex-shrink: 0; /* Картинка не сжимается */
+    width: 120px;
+    height: 90px;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+    .interactive-training-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover; /* Качественное заполнение квадрата 80x80 */
+    }
+
+.play-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 32px;
+    height: 32px;
+    pointer-events: none; /* Значок кликабельным не будет, кликабельна сама карточка */
+    filter: drop-shadow(0px 2px 2px rgba(0,0,0,0.3)); /* Легкая тень, чтобы значок контрастировал с любой картинкой */
+}
+
+/* Эффект при наведении на карточку: делаем значок чуть ярче */
+.interactive-training-card:hover .play-icon {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1); /* Легкое увеличение при наведении */
+}
+
+/* Общие стили для текста в панели */
+/*.interactive-training-card-name {*/
+    /*width: calc(100% - 135px);*/ /* Для корректного отображения */
+    /*max-width: 1500px;*/ /* Ограничение ширины */
+    /*word-break: break-word;*/ /* Перенос слов */
+    /*font-size: 19px;*/ /* Размер шрифта */
+    /*font-weight: 500;*/ /* Жирный шрифт */
+    /*color: #2d307f;*/ /* Цвет текста */
+    /*padding: 10px;*/ /* Отступ для текста */
+    /*text-align: center;*/ /* Центрируем текст */
+/*}*/
 
 /* Стили для контейнера панелек */
 .interactive-training-container {
@@ -78,28 +143,31 @@ body:not(.user-mode) header {
 }
 
 /* Стиль для каждой панели */
-.interactive-training-card {
+/*.interactive-training-card {
     position: relative;
     display: flex;
     flex-direction: column;
     width: calc(39.3% - -2.125rem);
-    min-height: 130px; /* Минимальная высота */
-    padding: 1.625rem .25rem; /* Отступы */
-    margin: 1.2% 1%; /* Отступы между карточками */
-    background-color: #fff; /* Цвет фона */
-    box-shadow: 0 0 20px rgba(228, 234, 233, 0.4); /* Тень для карточки */
-    border: 0.25rem solid transparent; /* Граница карточки */
-    border-radius: 30px; /* Закругленные углы */
-    word-break: break-all; /* Перенос слов */
-    cursor: pointer; /* Указатель при наведении */
-    transition: transform 0.3s, box-shadow 0.3s; /*Плавный переход*/
-}
-    /*Эффект наведения на панель*/
-    .interactive-training-card:hover {
-        transform: translateY(-5px); /*Поднимает панель при наведении*/
-        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.2); /*Увеличивает тень при наведении*/
-    }
+    min-height: 130px;*/ /* Минимальная высота */
+    /*padding: 1.625rem .25rem;*/ /* Отступы */
+    /*margin: 1.2% 1%;*/ /* Отступы между карточками */
+    /*background-color: #fff;*/ /* Цвет фона */
+    /*box-shadow: 0 0 20px rgba(228, 234, 233, 0.4);*/ /* Тень для карточки */
+    /*border: 0.25rem solid transparent;*/ /* Граница карточки */
+    /*border-radius: 30px;*/ /* Закругленные углы */
+    /*word-break: break-all;*/ /* Перенос слов */
+    /*cursor: pointer;*/ /* Указатель при наведении */
+    /*transition: transform 0.3s, box-shadow 0.3s;*/ /*Плавный переход*/
+/*}*/
+    
 
+.btn-saveButton {
+    width: 100%;
+    font-weight: bold;
+    color: #fff;
+    background-color: #42a9ff;
+    border-color: #42a9ff;
+}
 /* Кастомные стили для кнопки редактирования */
 .btn-edit {
     background-color: #42a9ff; /* Голубой цвет */
@@ -291,29 +359,128 @@ body:not(.user-mode) header {
 .user-mode .interactive-detail-image {
     width: 100%; /* Полная ширина */
     height: auto; /* Автоматическая высота для сохранения пропорций */
-    max-height: 100vh; /* Максимальная высота - высота окна */
     object-fit: contain; /* Сохранять пропорции и помещать изображение по центру */
 }
 
-/* Кнопки навигации */
+/** Кнопки навигации*/ 
 .user-mode .navigation-buttons {
-    position: absolute; /* Абсолютное позиционирование */
-    top: -12px; /* Отступ от верхней части */
-    left: 50%; /* Центрирование по горизонтали */
-    transform: translateX(-50%); /* Центрирование */
-    display: flex; /* Горизонтальная расположенность кнопок */
+    position: absolute;  /*Абсолютное позиционирование */
+    top: -12px;  /*Отступ от верхней части */
+    left: 50%;  /*Центрирование по горизонтали */
+    transform: translateX(-50%);  /*Центрирование */
+    display: flex;  /*Горизонтальная расположенность кнопок */
     gap: 20px; /* Расстояние между кнопками */
-    z-index: 1; /* Поверх остальных элементов */
+    z-index: 1;  /*Поверх остальных элементов */
 }
 
 .navigation-buttons {
-    margin-top: 87px;
-    /*top: 60px;*/ /* Отступ от верхней части */
-    /*left: 50%;*/ /* Центрирование по горизонтали */
-    /*transform: translateX(-50%);*/ /* Центрирование */
-    /*display: flex;*/ /* Горизонтальная расположенность кнопок */
-    /*gap: 20px;*/ /* Расстояние между кнопками */
-    /*z-index: 1;*/ /* Поверх остальных элементов */
+    margin-top: 110px;
+    /*top: 60px;  Отступ от верхней части 
+    left: 50%;  Центрирование по горизонтали 
+    transform: translateX(-50%);  Центрирование 
+    display: flex;  Горизонтальная расположенность кнопок 
+    gap: 20px;  Расстояние между кнопками 
+    z-index: 1;  Поверх остальных элементов */
+}
+
+.user-mode .nav-container-fixed {
+    display: none !important;
+}
+.nav-container-fixed {
+    position: fixed;
+    bottom: 35px;
+    left: 50%;
+    transform: translateX(-160%);
+    background-color: rgba(0, 0, 0, 0.6); /* Черный полупрозрачный фон */
+    padding: 10px 20px;
+    border-radius: 50px; /* Скругленные края панельки */
+    display: flex;
+    gap: 20px;
+    z-index: 9999;
+    backdrop-filter: blur(5px); /* Легкое размытие под фоном */
+}
+
+.nav-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+}
+/* Треугольники */
+.arrow-left {
+    width: 0;
+    height: 0;
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+    border-right: 15px solid white;
+}
+
+.arrow-right {
+    width: 0;
+    height: 0;
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+    border-left: 15px solid white;
+}
+
+/* Общие стили для кнопки */
+.btn-back-user {
+    display: flex;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.5);
+    color: white;
+    padding: 8px 15px;
+    border-radius: 5px;
+    text-decoration: none;
+    backdrop-filter: blur(4px);
+    transition: background 0.3s;
+}
+
+    .btn-back-user:hover {
+        background-color: rgba(0, 0, 0, 0.7);
+        color: white;
+    }
+/* Режим пользователя: параметры */
+.user-mode .user-back-container {
+    width: 260px;
+    top: 25px;
+    left: 20px;
+    position: absolute;
+    z-index: 1000;
+}
+
+.user-mode .btn-back-user {
+    font-size: 23px;
+}
+
+.user-mode .back-arrow {
+    margin-left: 20px;
+    margin-right: 25px;
+    font-weight: bold;
+}
+/* Режим администратора: параметры */
+.admin-mode .user-back-container {
+    width: 180px;
+    margin-top: 76px;
+    left: 88px;
+    position: absolute;
+    z-index: 100;
+}
+
+.admin-mode .btn-back-user {
+    font-size: 20px;
+}
+
+.admin-mode .back-arrow {
+    margin-left: 6px;
+    margin-right: 17px;
+    font-weight: bold;
 }
 
 .editable-meta {
@@ -399,8 +566,7 @@ body:not(.user-mode) header {
     .site-button:disabled {
         opacity: 1;
     }*/
-
-.sidebar {
+/*.sidebar {
     position: fixed;
     right: 0;
     top: 65px;
@@ -412,9 +578,32 @@ body:not(.user-mode) header {
     box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
     padding: 20px;
     z-index: 1000;
-    overflow:auto;
+    display: flex;*/ /* Добавляем flex */
+    /*flex-direction: column;*/ /* Вертикальное расположение */
+    /*overflow: hidden;
+}*/
+.sidebar {
+    position: fixed;
+    right: 0;
+    top: 65px;
+    bottom: 0;
+    width: 375px;
+    min-width: 375px;
+    max-width: 800px;
+    background-color: #fff;
+    box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
+    padding: 0;  
+    z-index: 1000;
+    display: flex;  
+    flex-direction: column;  
+    overflow: hidden;  
 }
-
+/* Добавляем внутренний отступ для контента, чтобы он не прилипал к краям */
+#stepsContainer, #elementsContainer {
+    padding: 20px;
+    flex-grow: 1;
+    overflow-y: auto; /* Скроллиться будет только содержимое */
+}
 .resizer-handle {
     position: absolute;
     left: -5px;
@@ -461,9 +650,10 @@ body:not(.user-mode) header {
 
 
 .tab-buttons {
-    display: flex; /* Свободное расположение кнопок в одну линию */
-    justify-content: space-between; /* Разделяем их */
-    width: 100%; /* Занимаем всю ширину бокового меню */
+    display: flex;
+    width: 100%;
+    flex-shrink: 0; /* Не даем кнопкам сжиматься */
+    padding: 20px 20px 0 20px; /* Отступы сверху и по бокам */
 }
 
 .btn-tab {
@@ -609,6 +799,8 @@ input:checked + .switch {
     /*border-radius: 8px;  Или другое значение по умолчанию */
     /*box-shadow: none;*/ /* Можно добавить тень, если нужно */
 /*}*/
+
+
 .darken-overlay {
     position: absolute;
     top: 0;
@@ -622,17 +814,17 @@ input:checked + .switch {
     mix-blend-mode: multiply;
 }
     .darken-overlay.active .site-button {
-        background-color: rgba(0, 0, 0, 0); /* Устанавливаем прозрачный фон */
-        pointer-events: auto; /* Включаем клики для кнопок */
+        background-color: rgba(0, 0, 0, 0); /* Устанавливает прозрачный фон */
+        pointer-events: auto; /* Включает клики для кнопок */
     }
 /* Исключаем кнопки и текстовые поля из затемнения */
 /*.navigation-buttons,
 .image-upload-container,*/
 .site-text-field,
 .site-button,
-.dropdown-wrapper { /* Добавили условие для site-button */
+.dropdown-wrapper { /* Условие для site-button */
     position: relative;
-    z-index: 20; /* Убедитесь, что они выше наложения */
+    z-index: 20; 
 }
 /* Контейнер для вырезов внутри затемнения */
 .cutout-container {
@@ -647,8 +839,7 @@ input:checked + .switch {
 
 .cutout {
     position: absolute;
-    background-color: white; /* Цвет не важен */
-    /*mix-blend-mode: destination-out;*/ /* Вырезает всё, что под ним */
+    background-color: white; 
 }
 
 .btn-icon {
@@ -738,12 +929,12 @@ input:checked + .switch {
     position: absolute;
     width: 0;
     height: 0;
-    border-left: 10px solid transparent;
-    border-right: 10px solid transparent;
-    border-bottom: 35px solid black;
+    /* Используем переменные для размера, по умолчанию 10px и 35px */
+    border-left: var(--tail-w, 10px) solid transparent;
+    border-right: var(--tail-w, 10px) solid transparent;
+    border-bottom: var(--tail-h, 35px) solid black; 
     transition: all 0.2s ease;
     z-index: 9;
-
 }
 .site-tip .tip-tail {
     /* Значение по умолчанию 50% */
@@ -780,4 +971,141 @@ input:checked + .switch {
     position: fixed !important; /* Вместо absolute - привязка к окну целиком */
     z-index: 9999 !important;
     /* Вместо top: 30px, будем вычислять позицию через JS */
+}
+
+
+input[type="number"] {
+    padding: 2px 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.user-mode #sidebarMenu,
+.user-mode .image-upload-container,
+.user-mode .radius-control,
+.user-mode .color-control,
+.user-mode .border-control,
+.user-mode .text-control,
+.user-mode .tip-control,
+.user-mode #dropdownControls,
+.user-mode .font-size-control,
+.user-mode .link-control,
+.user-mode #saveButton {
+    display: none !important;
+}
+
+#stepList {
+    list-style: none;
+    padding: 0;
+}
+
+.step-item {
+    display: flex;
+    align-items: center; /* Выравнивание по вертикали */
+    justify-content: space-between; /* Текст слева, кнопка справа */
+    padding: 10px 15px;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+    .step-item:hover {
+        background-color: #f8f9fa;
+    }
+
+.step-label {
+    flex-grow: 1; /* Занимает всё пространство слева */
+    font-weight: 500;
+}
+
+/* Стиль для активного шага */
+.active-step {
+    background-color: #e7f3ff !important;
+    border-left: 4px solid #42a9ff;
+    color: #007bff;
+}
+
+    .active-step .step-label {
+        font-weight: 700;
+    }
+
+.btn-icon-delete {
+    background: none; /* Убираем фон */
+    border: none; /* Убираем рамку */
+    padding: 0; /* Убираем внутренний отступ */
+    cursor: pointer;
+    display: flex;
+    align-items: center; /* Центрируем иконку */
+    flex-shrink: 0;
+}
+
+    .btn-icon-delete img {
+        width: 20px;
+        height: 20px;
+        display: block;
+        /* Убираем margin-right с иконки, если он был задан ранее, 
+       т.к. кнопка теперь сама по себе иконка */
+    }
+    /* Добавим легкий эффект при наведении */
+    .btn-icon-delete:hover img {
+        transform: scale(1.1); /* Иконка слегка увеличивается */
+        opacity: 0.8;
+    }
+
+.add-step-button {
+    margin-bottom: 20px;
+    padding: 10px;
+    font-weight: 500;
+    transition: background 0.3s;
+    background-color: #42a9ff;
+    width: 100%;
+    color: white;
+}
+
+    .add-step-button:hover {
+        filter: brightness(90%); /* Легкое затемнение при наведении */
+    }
+
+.upload-placeholder-btn {
+  /*  position: absolute; */
+    top: 0;
+    left: 0;
+    width: 932px;  
+    height: 473px;  
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    color: #888;
+}
+
+.collapsible-header {
+    cursor: pointer;
+    font-weight: bold;
+    color: grey;
+    padding: 10px 0;
+    display: flex;
+    align-items: center;
+    user-select: none;
+}
+
+    .collapsible-header .arrow {
+        margin-right: 10px;
+        font-size: 12px;
+        transition: transform 0.3s;
+    }
+
+.collapsible-section.collapsed .collapsible-content {
+    display: none;
+}
+
+.collapsible-section.collapsed .arrow {
+    transform: rotate(-90deg);
+}
+
+.collapsible-content {
+    display: block; /* По умолчанию развернуто */
+    overflow: hidden;
 }
