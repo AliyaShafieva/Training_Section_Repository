@@ -12,12 +12,14 @@ namespace Infrastructure
         Task AddTrainingAsync(Training training);
         Task UpdateTrainingAsync(Training training);
         Task DeleteTrainingAsync(int id);
+
         Task<IEnumerable<StepTraining>> GetStepTrainingByTrainingIdAsync(int trainingId);
         Task AddStepTrainingAsync(StepTraining detail);
         Task<StepTraining> GetDetailByStepAsync(int trainingId, int step);
         Task DeleteStepTrainingAsync(int id);
         Task<StepTraining> GetDetailByIdAsync(int id);
         Task UpdateStepTrainingAsync(StepTraining detail);
+
         Task<int> AddParametersAsync(Parameters parameters);
         Task<IEnumerable<Parameters>> GetParametersByDetailId(int detailId);
         Task UpdateParametersAsync(Parameters parameters);
@@ -25,15 +27,18 @@ namespace Infrastructure
         Task<Parameters> GetParametersByIdAndStepTrainingId(int id, int stepTrainingId);
         Task DeleteParametersAsync(int parametersId);
         Task DeleteParametersByStepTrainingIdAsync(int StepTrainingId);
+
         Task<int> AddImageAsync(Image image);
         Task AddInteractiveDetailsAsync(InteractiveDetails details);
         Task<int> GetImageIdByStepAsync(int stepTrainingId);
         Task UpdateImageByIdAsync(Image image);
+        Task<Image> GetImageByIdAsync(int imageId);
+
         Task<InteractiveDetails> GetInteractiveDetailsByStepAsync(int stepTrainingId);
         Task<InteractiveDetails> GetInteractiveDetailsByStepAndResAsync(int stepId, string resolution);
         Task<IEnumerable<InteractiveDetails>> GetAllInteractiveDetailsByStepIdAsync(int stepId);
-        Task<Image> GetImageByIdAsync(int imageId);
         Task UpdateInteractiveDetailsImageAsync(InteractiveDetails details);
+        Task DeleteInteractiveDetailsByStepTrainingIdAsync(int stepTrainingId);
     }
 
     public class TrainingRepository : ITrainingRepository
@@ -83,32 +88,32 @@ namespace Infrastructure
 
         public async Task<IEnumerable<StepTraining>> GetStepTrainingByTrainingIdAsync(int trainingId)
         {
-            var sql = "SELECT* FROM public.\"StepTraining\" WHERE \"ID_Training\" = @TrainingId ORDER BY \"Step\"";
+            var sql = "SELECT* FROM public.\"TrainingsSteps\" WHERE \"ID_Training\" = @TrainingId ORDER BY \"Step\"";
             return await _db.QueryAsync<StepTraining>(sql, new { TrainingId = trainingId });
         }
 
         public async Task AddStepTrainingAsync(StepTraining detail)
         {
-            var sql = "INSERT INTO public.\"StepTraining\" (\"ID_Training\", \"Step\") VALUES (@ID_Training, @Step)";
+            var sql = "INSERT INTO public.\"TrainingsSteps\" (\"ID_Training\", \"Step\") VALUES (@ID_Training, @Step)";
             await _db.ExecuteAsync(sql, detail);
         }
 
         public async Task<StepTraining> GetDetailByStepAsync(int trainingId, int step)
         {
-            var sql = "SELECT * FROM public.\"StepTraining\" WHERE \"ID_Training\" = @ID_Training AND \"Step\" = @Step";
+            var sql = "SELECT * FROM public.\"TrainingsSteps\" WHERE \"ID_Training\" = @ID_Training AND \"Step\" = @Step";
             return await _db.QueryFirstOrDefaultAsync<StepTraining>(sql, new { ID_Training = trainingId, Step = step });
         }
 
 
         public async Task DeleteStepTrainingAsync(int detailId)
         {
-            var sql = "DELETE FROM public.\"StepTraining\" WHERE \"ID\" = @DetailId";
+            var sql = "DELETE FROM public.\"TrainingsSteps\" WHERE \"ID\" = @DetailId";
             await _db.ExecuteAsync(sql, new { DetailId = detailId });
         }
 
         public async Task<StepTraining> GetDetailByIdAsync(int id)
         {
-            var sql = "SELECT * FROM public.\"StepTraining\" WHERE \"ID\" = @Id";
+            var sql = "SELECT * FROM public.\"TrainingsSteps\" WHERE \"ID\" = @Id";
             return await _db.QueryFirstOrDefaultAsync<StepTraining>(sql, new { Id = id });
         }
 
@@ -120,7 +125,7 @@ namespace Infrastructure
 
         public async Task UpdateStepTrainingAsync(StepTraining detail)
         {
-            var sql = "UPDATE public.\"StepTraining\" SET \"Step\" = @Step, \"Darken_overlay\" = @Darken_overlay WHERE \"ID\" = @ID";
+            var sql = "UPDATE public.\"TrainingsSteps\" SET \"Step\" = @Step, \"Darken_overlay\" = @Darken_overlay WHERE \"ID\" = @ID";
             await _db.ExecuteAsync(sql, detail);
         }
 
@@ -135,9 +140,9 @@ namespace Infrastructure
         {
             var sql = @"
             INSERT INTO public.""Parameters"" 
-                (""Element"", ""Coordinates_X"", ""Coordinates_Y"", ""Width"", ""Height"", ""Radius"", ""Colour"", ""Font_Size"", ""Link"", ""Value"", ""ID_StepTraining"", ""Opacity"", ""Border"", ""BorderColour"", ""Options"", ""TailPosition"") 
+                (""Element"", ""Coordinates_X"", ""Coordinates_Y"", ""Width"", ""Height"", ""Radius"", ""Colour"", ""Font_Size"", ""Link"", ""Value"", ""ID_StepTraining"", ""Opacity"", ""Border"", ""Border_Colour"", ""Options"", ""Tail_Position"") 
             VALUES 
-                (@Element, @Coordinates_X, @Coordinates_Y, @Width, @Height, @Radius, @Colour, @Font_Size, @Link, @Value, @ID_StepTraining, @Opacity, @Border, @BorderColour, @Options, @TailPosition) 
+                (@Element, @Coordinates_X, @Coordinates_Y, @Width, @Height, @Radius, @Colour, @Font_Size, @Link, @Value, @ID_StepTraining, @Opacity, @Border, @Border_Colour, @Options, @Tail_Position) 
                  RETURNING ""ID""";
 
             return await _db.ExecuteScalarAsync<int>(sql, parameters);
@@ -172,9 +177,9 @@ namespace Infrastructure
                 ""ID_StepTraining"" = @ID_StepTraining,
                 ""Opacity"" = @Opacity,
                 ""Border"" = @Border,
-                ""BorderColour"" = @BorderColour,
+                ""Border_Colour"" = @Border_Colour,
                 ""Options"" = @Options,
-                ""TailPosition"" = @TailPosition
+                ""Tail_Position"" = @Tail_Position
             WHERE ""ID"" = @ID"; 
 
             await _db.ExecuteAsync(sql, parameters);
@@ -206,16 +211,23 @@ namespace Infrastructure
 
         public async Task<int> AddImageAsync(Image image)
         {
-            var sql = @"INSERT INTO public.""Image"" (""Resolution"", ""NameImage"") 
+            var sql = @"INSERT INTO public.""Images"" (""Resolution"", ""NameImage"") 
                 VALUES (@Resolution, @NameImage) RETURNING ""ID""";
             return await _db.ExecuteScalarAsync<int>(sql, image);
         }
         public async Task AddInteractiveDetailsAsync(InteractiveDetails details)
         {
-            // Уберите отсюда "Darken_overlay" и @Darken_overlay, если поле удалено из класса
+            // Если ID_Image равен 0, передаем null, иначе передаем ID_Image
+            var imageId = details.ID_Image > 0 ? (object)details.ID_Image : DBNull.Value;
+
             var sql = @"INSERT INTO public.""InteractiveDetails"" (""ID_StepTraining"", ""ID_Image"") 
                 VALUES (@ID_StepTraining, @ID_Image)";
-            await _db.ExecuteAsync(sql, details);
+
+            await _db.ExecuteAsync(sql, new
+            {
+                details.ID_StepTraining,
+                ID_Image = imageId
+            });
         }
 
         public async Task<int> GetImageIdByStepAsync(int stepTrainingId)
@@ -225,7 +237,7 @@ namespace Infrastructure
         }
         public async Task UpdateImageByIdAsync(Image image)
         {
-            var sql = @"UPDATE public.""Image"" SET ""Resolution"" = @Resolution, ""NameImage"" = @NameImage WHERE ""ID"" = @ID";
+            var sql = @"UPDATE public.""Images"" SET ""Resolution"" = @Resolution, ""NameImage"" = @NameImage WHERE ""ID"" = @ID";
             await _db.ExecuteAsync(sql, image);
         }
 
@@ -238,7 +250,7 @@ namespace Infrastructure
         {
             // Нужно сделать JOIN с таблицей Image, чтобы проверить разрешение
             var sql = @"SELECT id.* FROM public.""InteractiveDetails"" id
-                JOIN public.""Image"" i ON id.""ID_Image"" = i.""ID""
+                JOIN public.""Images"" i ON id.""ID_Image"" = i.""ID""
                 WHERE id.""ID_StepTraining"" = @StepId AND i.""Resolution"" = @Resolution LIMIT 1";
             return await _db.QueryFirstOrDefaultAsync<InteractiveDetails>(sql, new { StepId = stepId, Resolution = resolution });
         }
@@ -251,13 +263,19 @@ namespace Infrastructure
 
         public async Task<Image> GetImageByIdAsync(int imageId)
         {
-            var sql = "SELECT * FROM public.\"Image\" WHERE \"ID\" = @Id";
+            var sql = "SELECT * FROM public.\"Images\" WHERE \"ID\" = @Id";
             return await _db.QueryFirstOrDefaultAsync<Image>(sql, new { Id = imageId });
         }
         public async Task UpdateInteractiveDetailsImageAsync(InteractiveDetails details)
         {
             var sql = @"UPDATE public.""InteractiveDetails"" SET ""ID_Image"" = @ID_Image WHERE ""ID"" = @ID";
             await _db.ExecuteAsync(sql, details);
+        }
+
+        public async Task DeleteInteractiveDetailsByStepTrainingIdAsync(int stepTrainingId)
+        {
+            var sql = "DELETE FROM public.\"InteractiveDetails\" WHERE \"ID_StepTraining\" = @StepTrainingId";
+            await _db.ExecuteAsync(sql, new { StepTrainingId = stepTrainingId });
         }
     }
 

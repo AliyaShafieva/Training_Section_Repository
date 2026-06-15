@@ -310,14 +310,21 @@ body:not(.user-mode) header {
         background-color: #565e64; /* Темно-серый цвет кнопки при наведении */
     }
 
-
+.btn-add-option {
+    background-color: #42a9ff;
+    width: 265px;
+    height: 35px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 0px;
+}
 /* Стили для режима администратора */
 .interactive-details-container {
     display: flex;
     flex-direction: column; /* Расположим карточки в столбик */
     align-items: flex-start; /* Выравнивание карточек по левому краю */
     gap: 20px; /* Расстояние между карточками */
-    
 }
 
 /* Карточка в режиме администратора */
@@ -806,7 +813,7 @@ input:checked + .switch {
     top: 0;
     left: 0;
     width: 100%;
-    height: 100%;
+    height: 290%;
     background-color: rgba(0, 0, 0, 0.5);
     display: none;
     z-index: 10;
@@ -881,7 +888,7 @@ input:checked + .switch {
 
 .grow-wrap {
 /*    display: grid;*/
-    width: 100%; /* Убедитесь, что ширина заполнена */
+    width: 265px; /* Убедитесь, что ширина заполнена */
 }
 /*.grow-wrap::after {*/
     /* Добавляем пустой символ для корректной отрисовки последней строки */
@@ -1109,3 +1116,210 @@ input[type="number"] {
     display: block; /* По умолчанию развернуто */
     overflow: hidden;
 }
+
+.input-wrapper {
+    display: flex;
+    align-items: center;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    padding: 5px 10px;
+    background: #ffffff;
+    width: 125px; /* Можно настроить нужную ширину блока */
+    
+}
+
+    .input-wrapper label {
+        margin-right: 8px;
+        color: grey;
+        font-size: 14px;
+        white-space: nowrap; /* Чтобы текст не переносился на новую строку */
+    }
+
+    .input-wrapper input {
+        border: none;
+        outline: none;
+        width: 100%;
+        text-align: right; /* Значение прижато вправо */
+        font-size: 14px;
+    }
+
+.color-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    padding: 0px 0px 0px 10px;
+    background: #ffffff;
+    max-width: 265px; /* Можно настроить под ширину вашего интерфейса */
+}
+.color-control input[type="color"] {
+    border: none;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    cursor: pointer;
+    background: none;
+    flex-shrink: 0;
+}
+.color-control input[type="range"] {
+    width: 139px; 
+    cursor: pointer;
+}
+    .color-control input[type="number"] {
+        border: 1px solid #eeeeee;
+        border-left: 2px solid #eeeeee;
+        border-top-left-radius: 0px;
+        border-bottom-left-radius: 0px;
+        border-top-right-radius: 4px;
+        border-bottom-right-radius: 4px;
+        padding: 4px;
+        text-align: right;
+        width: 60px; /* Установил фиксированную ширину для аккуратности */
+    }
+
+.border-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    padding: 0px 0px 0px 10px; /* Добавили 5px справа для отступа px */
+    background: #ffffff;
+    max-width: 265px;
+    flex-direction: row;
+}
+
+    .border-control input[type="color"] {
+        border: none;
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        cursor: pointer;
+        background: none;
+        flex-shrink: 0;
+    }
+
+    .border-control input[type="range"] {
+        width: 139px;
+        cursor: pointer;
+    }
+
+    .border-control input[type="number"] {
+        border: 1px solid #eeeeee;
+        border-left: 2px solid #eeeeee;
+        border-top-left-radius: 0px;
+        border-bottom-left-radius: 0px;
+        border-top-right-radius: 4px;
+        border-bottom-right-radius: 4px;
+        padding: 4px;
+        text-align: right;
+        width: 76px;
+    }
+
+.radius-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    padding: 0px 0px 0px 35px;
+    background: #ffffff;
+    max-width: 265px;
+}
+
+    .radius-control input[type="range"] {
+        width: 150px;
+        cursor: pointer;
+    }
+
+    .radius-control input[type="number"] {
+        border: 1px solid #eeeeee;
+        border-left: 2px solid #eeeeee;
+        border-top-left-radius: 0px;
+        border-bottom-left-radius: 0px;
+        border-top-right-radius: 4px;
+        border-bottom-right-radius: 4px;
+        padding: 4px;
+        text-align: right;
+        width: 76px;
+    }
+
+
+.font-size-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    padding: 0px 0px 0px 39px;
+    background: #ffffff;
+    max-width: 265px;
+}
+
+    .font-size-control input[type="range"] {
+        width: 139px;
+        cursor: pointer;
+    }
+
+    .font-size-control input[type="number"] {
+        border: 1px solid #eeeeee;
+        border-left: 2px solid #eeeeee;
+        border-top-left-radius: 0px;
+        border-bottom-left-radius: 0px;
+        border-top-right-radius: 4px;
+        border-bottom-right-radius: 4px;
+        padding: 4px;
+        text-align: right;
+        width: 76px;
+    }
+
+.option-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 265px; /* Фиксированная ширина панели */
+    margin-bottom: 5px;
+}
+
+    .option-row .option-input {
+        flex-grow: 1; /* Поле ввода растягивается, занимая всё доступное пространство */
+        width: calc(100% - 30px); /* Учитываем ширину кнопки */
+    }
+
+    .option-row .btn {
+        flex-shrink: 0; /* Кнопка не должна сжиматься */
+        width: 30px;
+    }
+
+.link-control-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    padding: 0px 0px 0px 10px;
+    background: #ffffff;
+    max-width: 265px;
+    height: 40px; /* Фиксированная высота для соответствия остальным блокам */
+}
+
+    .link-control-wrapper label {
+        color: grey;
+        font-size: 16px;
+        margin: 0;
+    }
+
+    .link-control-wrapper select {
+        border: 1px solid #eeeeee;
+        border-left: 3px solid #eeeeee;
+        border-top-left-radius: 0px;
+        border-bottom-left-radius: 0px;
+        border-top-right-radius: 4px;
+        border-bottom-right-radius: 4px;
+        padding: 2px 5px;
+        outline: none;
+        cursor: pointer;
+        height: 38px;
+        width: 95px;
+    }

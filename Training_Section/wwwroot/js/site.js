@@ -2,6 +2,8 @@
 // for details on configuring this project to bundle and minify static web assets.
 
 // Write your JavaScript code.
+
+
 function toggleSection(headerElement) {
     const section = headerElement.parentElement;
     section.classList.toggle('collapsed');
@@ -101,7 +103,51 @@ window.addEventListener('DOMContentLoaded', () => {
 //        });
 //});
 
+document.getElementById('uploadIcon').addEventListener('click', function () {
+    // Устанавливаем разрешение текущего экрана перед нажатием
+    document.getElementById('imageInput').dataset.targetRes = window.screen.width + "x" + window.screen.height;
+    document.getElementById('imageInput').click();
+    closeMenu(); // Закрываем контекстное меню
+});
+document.getElementById('imageInput').addEventListener('change', function () {
+    const imageInput = this.files[0];
+    if (!imageInput) return;
+    // Берем целевое разрешение, которое мы записали в dataset выше
+    const resolution = this.dataset.targetRes || (window.screen.width + "x" + window.screen.height);
 
+    const formData = new FormData();
+    formData.append('image', imageInput);
+    formData.append('trainingId', document.getElementById('trainingId').value);
+    formData.append('currentStep', document.getElementById('currentStep').value);
+    formData.append('resolution', resolution);
+    fetch(`/Admin/UploadImage`, {
+        method: 'POST',
+        body: formData
+    })
+        .then(response => response.json())
+        .then(data => {
+            if (data.imagePath) {
+                // 1. Скрываем кнопку
+                const btn = document.getElementById('addPlaceholderBtn');
+                if (btn) btn.style.display = 'none';
+                // 2. Показываем картинку и обновляем путь
+                const img = document.getElementById('currentImage');
+                if (img) {
+                    img.src = data.imagePath + "?t=" + new Date().getTime();
+                    img.style.display = 'block';
+                }
+
+                // 3. Обновляем имя
+                const nameSpan = document.getElementById('imageName');
+                if (nameSpan) nameSpan.innerText = data.imageName;
+            } else {
+                alert("Ошибка при добавлении изображения.");
+            }
+        })
+        .catch(error => {
+            console.error('Ошибка при загрузке:', error);
+        });
+});
 // Переключение списка разрешений
 document.getElementById('resolutionToggle').onclick = function (e) {
     e.stopPropagation();
@@ -114,48 +160,49 @@ function triggerUpload(res) {
     input.dataset.targetRes = res; 
     input.click();
 }
-// Кнопка замены основной картинки (текущее разрешение)
-document.getElementById('uploadIcon').addEventListener('click', function () {
-    const input = document.getElementById('imageInput');
-    input.dataset.targetRes = window.screen.width + "x" + window.screen.height;
-    input.click();
-});
-// ЕДИНЫЙ обработчик выбора файла
-document.getElementById('imageInput').addEventListener('change', function () {
-    const imageInput = this.files[0];
-    if (!imageInput) return;
-    // Берем разрешение из того, что установил триггер (стандарт или кнопка "+")
-    const res = this.dataset.targetRes || (window.screen.width + "x" + window.screen.height);
+
+//// Кнопка замены основной картинки (текущее разрешение)
+//document.getElementById('uploadIcon').addEventListener('click', function () {
+//    const input = document.getElementById('imageInput');
+//    input.dataset.targetRes = window.screen.width + "x" + window.screen.height;
+//    input.click();
+//});
+//// ЕДИНЫЙ обработчик выбора файла
+//document.getElementById('imageInput').addEventListener('change', function () {
+//    const imageInput = this.files[0];
+//    if (!imageInput) return;
+//    // Берем разрешение из того, что установил триггер (стандарт или кнопка "+")
+//    const res = this.dataset.targetRes || (window.screen.width + "x" + window.screen.height);
     
-    const formData = new FormData();
-    formData.append('image', imageInput);
-    formData.append('trainingId', document.getElementById('trainingId').value);
-    formData.append('currentStep', document.getElementById('currentStep').value);
-    formData.append('resolution', res);
-    fetch(`/Admin/UploadImage`, {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.imagePath) {
-            // ВАША ВАЖНАЯ ЧАСТЬ: обновляем UI без перезагрузки
-            const img = document.getElementById('currentImage');
-            img.src = data.imagePath + "?t=" + new Date().getTime();
-            img.style.display = 'block';
+//    const formData = new FormData();
+//    formData.append('image', imageInput);
+//    formData.append('trainingId', document.getElementById('trainingId').value);
+//    formData.append('currentStep', document.getElementById('currentStep').value);
+//    formData.append('resolution', res);
+//    fetch(`/Admin/UploadImage`, {
+//        method: 'POST',
+//        body: formData
+//    })
+//    .then(response => response.json())
+//    .then(data => {
+//        if (data.imagePath) {
+//            // ВАША ВАЖНАЯ ЧАСТЬ: обновляем UI без перезагрузки
+//            const img = document.getElementById('currentImage');
+//            img.src = data.imagePath + "?t=" + new Date().getTime();
+//            img.style.display = 'block';
             
-            const nameSpan = document.getElementById('imageName');
-            if (nameSpan) nameSpan.innerText = data.imageName;
+//            const nameSpan = document.getElementById('imageName');
+//            if (nameSpan) nameSpan.innerText = data.imageName;
             
-            const placeholder = document.getElementById('addPlaceholderBtn');
-            if (placeholder) placeholder.style.display = 'none';
-            // Очищаем, чтобы не приклеилось к следующему клику
-            document.getElementById('imageInput').dataset.targetRes = "";
-        } else {
-            alert("Ошибка при добавлении изображения.");
-        }
-    })
-    .catch(error => {
-        console.error('Ошибка при загрузке:', error);
-    });
-});
+//            const placeholder = document.getElementById('addPlaceholderBtn');
+//            if (placeholder) placeholder.style.display = 'none';
+//            // Очищаем, чтобы не приклеилось к следующему клику
+//            document.getElementById('imageInput').dataset.targetRes = "";
+//        } else {
+//            alert("Ошибка при добавлении изображения.");
+//        }
+//    })
+//    .catch(error => {
+//        console.error('Ошибка при загрузке:', error);
+//    });
+//});

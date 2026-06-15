@@ -113,27 +113,7 @@
             updateBackBtnVisibility();
             updateElementPositions();
         });
-        // // Установка состояния тумблера при загрузке страницы
-        // window.onload = function () {
-        //     const mode = localStorage.getItem('mode');
-        //     const isAdminMode = mode === 'admin';
-        //     document.getElementById('modeToggle').checked = isAdminMode;
-
-        //     if (mode === 'user') {
-        //         document.body.classList.add('user-mode');
-        //         document.getElementById('sidebarMenu').style.display = 'none';
-        //       /*   document.querySelector('.image-upload-container').style.display = 'none';  */// Скрываем контейнер загрузки изображений
-        //         const buttons = document.querySelectorAll('.interactive-detail-card .site-button');
-        //         buttons.forEach(button => {
-        //             button.disabled = false; 
-        //         });
-        //         updateElementPositions();
-        //     } else {
-        //         document.body.classList.remove('user-mode');
-        //         document.getElementById('sidebarMenu').style.display = 'block';
-        //         /* document.querySelector('.image-upload-container').style.display = 'block';  */// Показываем контейнер загрузки изображений
-        //     }
-        // };
+        
                 // Функция управления видимостью кнопки "Вернуться"
         function updateBackBtnVisibility() {
             const backBtn = document.getElementById('userModeBackBtn');
@@ -142,7 +122,78 @@
                 backBtn.style.display = 'block';
             }
         }
+        //         // Функция для обновления позиций и размеров всех элементов
+        // function updateElementPositions() {
+        //     const img = document.getElementById('currentImage');
+        //     const isUserMode = document.body.classList.contains('user-mode');
 
+        //     if (!img || img.naturalWidth === 0) return;
+
+
+        //     const baseWidth = img.naturalWidth;
+        //     const baseHeight = img.naturalHeight;
+        //     const currentImgWidth = img.offsetWidth;
+        //     const currentImgHeight = img.offsetHeight;
+
+        //     const scaleX = isUserMode ? (currentImgWidth / baseWidth) : 1;
+        //     const scaleY = isUserMode ? (currentImgHeight / baseHeight) : 1;
+        //     // Список всех интерактивных элементов
+        //     const elements = document.querySelectorAll('.site-button, .site-text-field, .dropdown-wrapper, .site-tip');
+        //     elements.forEach(el => {
+
+        //         const coords = el.getAttribute('data-coordinates').split(',');
+        //         const origLeft = parseFloat(coords[0]) || 0;
+        //         const origTop = parseFloat(coords[1]) || 0;
+        //         const origW = parseFloat(el.getAttribute('data-width')) || 0;
+        //         const origH = parseFloat(el.getAttribute('data-height')) || 0;
+
+
+        //         if (!el.hasAttribute('data-orig-fs')) {
+        //             const fs = parseFloat(window.getComputedStyle(el).fontSize) || 16;
+        //             el.setAttribute('data-orig-fs', fs);
+        //         }
+        //         const origFS = parseFloat(el.getAttribute('data-orig-fs'));
+        //         // Масштабирование
+        //         if (isUserMode) {
+        //             el.style.left = (origLeft * scaleX) + 'px';
+        //             el.style.top = (origTop * scaleY) + 'px';
+        //             el.style.width = (origW * scaleX) + 'px';
+        //             el.style.height = (origH * scaleY) + 'px';
+
+        //             // Шрифт масштабируем по среднему значению между X и Y
+        //             const fontScale = Math.min(scaleX, scaleY);
+        //             el.style.fontSize = (origFS * fontScale) + 'px';
+        //         } else {
+
+        //             el.style.left = origLeft + 'px';
+        //             el.style.top = origTop + 'px';
+        //             el.style.width = origW + 'px';
+        //             el.style.height = origH + 'px';
+        //             el.style.fontSize = origFS + 'px';
+        //         }
+        //         // Для хвота подсказки
+        //         if (el.classList.contains('site-tip')) {
+        //             const tail = el.querySelector('.tip-tail');
+        //             if (tail) {
+        //                 tail.style.setProperty('--tail-w', (10 * scaleX) + 'px');
+        //                 tail.style.setProperty('--tail-h', (35 * scaleY) + 'px');
+        //             }
+        //         }
+        //     });
+        //     // Обновляются вырезы, если затемнение включено
+        //     if (document.querySelector('.darken-overlay')?.style.display === 'block') {
+        //         updateCutouts();
+        //     }
+        // }
+        // // При смене размера окна пересчитываются позиции
+        // window.addEventListener('resize', updateElementPositions);
+        // document.addEventListener('DOMContentLoaded', () => {
+        //     const img = document.getElementById('currentImage');
+        //     if (img) {
+        //         img.onload = updateElementPositions; // Обновление, когда картинка прогрузится
+        //         updateElementPositions();
+        //     }
+        // });
 
         function updateElementPositions() {
             const img = document.getElementById('currentImage');

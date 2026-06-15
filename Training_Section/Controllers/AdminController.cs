@@ -123,13 +123,14 @@ namespace TrainingSection.Web.Controllers
             var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/image", fileName);
             using (var stream = new FileStream(filePath, FileMode.Create))
             {
-                await image.CopyToAsync(stream); 
+                await image.CopyToAsync(stream);
             }
             // 2. Получаем или создаем StepTraining
             var step = await _trainingRepository.GetDetailByStepAsync(trainingId, currentStep);
             if (step == null)
             {
-                step = new StepTraining {
+                step = new StepTraining
+                {
                     ID_Training = trainingId,
                     Step = currentStep
                 };
@@ -138,16 +139,38 @@ namespace TrainingSection.Web.Controllers
             }
             // 3. Ищем запись по Шагу И Разрешению
             var details = await _trainingRepository.GetInteractiveDetailsByStepAndResAsync(step.ID, resolution);
+
+            // Если по разрешению ничего нет, попробуем найти любую запись для этого шага (включая пустую с ID_Image = 0)
+            if (details == null)
+            {
+                var allStepDetails = await _trainingRepository.GetAllInteractiveDetailsByStepIdAsync(step.ID);
+                details = allStepDetails.FirstOrDefault();
+            }
             if (details != null)
             {
-                // ОБНОВЛЕНИЕ: меняем только путь в связанной картинке
-                var existingImage = await _trainingRepository.GetImageByIdAsync(details.ID_Image);
-                existingImage.NameImage = $"/image/{fileName}";
-                await _trainingRepository.UpdateImageByIdAsync(existingImage);
+                // ОБНОВЛЕНИЕ
+                if (details.ID_Image > 0)
+                {
+                    // Картинка существовала, обновляем путь
+                    var existingImage = await _trainingRepository.GetImageByIdAsync(details.ID_Image);
+                    existingImage.NameImage = $"/image/{fileName}";
+                    await _trainingRepository.UpdateImageByIdAsync(existingImage);
+                }
+                else
+                {
+                    // Картинки не было (была пустая связь), создаем новую запись Image и привязываем
+                    int newImageId = await _trainingRepository.AddImageAsync(new Image
+                    {
+                        Resolution = resolution,
+                        NameImage = $"/image/{fileName}"
+                    });
+                    details.ID_Image = newImageId;
+                    await _trainingRepository.UpdateInteractiveDetailsImageAsync(details);
+                }
             }
             else
             {
-                // СОЗДАНИЕ
+                // СОЗДАНИЕ: если связи не было совсем
                 int newImageId = await _trainingRepository.AddImageAsync(new Image
                 {
                     Resolution = resolution,
@@ -252,7 +275,7 @@ namespace TrainingSection.Web.Controllers
             return Json(parameters);
         }
 
-        [HttpDelete]
+        [HttpPost]
         public async Task<IActionResult> DeleteStep(int trainingId, int detailId)
         {
             var detail = await _trainingRepository.GetDetailByIdAsync(detailId);
@@ -262,6 +285,8 @@ namespace TrainingSection.Web.Controllers
             }
 
             await _trainingRepository.DeleteParametersByStepTrainingIdAsync(detail.ID);
+            await _trainingRepository.DeleteInteractiveDetailsByStepTrainingIdAsync(detail.ID);
+
             await _trainingRepository.DeleteStepTrainingAsync(detailId);
 
             var remainingDetails = (await _trainingRepository.GetStepTrainingByTrainingIdAsync(trainingId)).OrderBy(x => x.Step).ToList();
@@ -318,9 +343,9 @@ namespace TrainingSection.Web.Controllers
                             existingParameters.Value = request.Parameters.Value;
                             existingParameters.Opacity = request.Parameters.Opacity;
                             existingParameters.Border = request.Parameters.Border;
-                            existingParameters.BorderColour = request.Parameters.BorderColour;
+                            existingParameters.Border_Colour = request.Parameters.Border_Colour;
                             existingParameters.Options = request.Parameters.Options;
-                            existingParameters.TailPosition = request.Parameters.TailPosition;
+                            existingParameters.Tail_Position = request.Parameters.Tail_Position;
                             // Сохранение изменений
                             await _trainingRepository.UpdateParametersAsync(existingParameters);
                             Console.WriteLine("Button parameters updated successfully.");
@@ -350,9 +375,9 @@ namespace TrainingSection.Web.Controllers
                             ID_StepTraining = existingDetail.ID, // Сохраняем ID шага
                             Opacity = request.Parameters.Opacity,
                             Border = request.Parameters.Border,
-                            BorderColour = request.Parameters.BorderColour,
+                            Border_Colour = request.Parameters.Border_Colour,
                             Options = request.Parameters.Options,
-                            TailPosition = request.Parameters.TailPosition,
+                            Tail_Position = request.Parameters.Tail_Position,
                         };
 
                         // Сохранение нового параметра кнопки
@@ -471,21 +496,50 @@ namespace TrainingSection.Web.Controllers
             // 1. Получаем все существующие детали обучения
             var allDetails = (await _trainingRepository.GetStepTrainingByTrainingIdAsync(trainingId))
                              .OrderBy(d => d.Step).ToList();
-            // 2. Сдвигаем все шаги, которые имеют номер > currentStep (идем с конца, чтобы не было конфликтов уникальности)
+            // 2. Сдвигаем все шаги, которые имеют номер > currentStep 
             foreach (var detail in allDetails.Where(d => d.Step > currentStep).OrderByDescending(d => d.Step))
             {
                 detail.Step += 1;
                 await _trainingRepository.UpdateStepTrainingAsync(detail);
             }
-            // 3. Создаем новый шаг сразу после текущего
+            // 3. Создаем новый шаг
             var newStep = new StepTraining
             {
                 ID_Training = trainingId,
-                Step = currentStep + 1,
-
+                Step = currentStep + 1
             };
             await _trainingRepository.AddStepTrainingAsync(newStep);
+            // 4. ВАЖНО: Получаем ID только что созданного шага, чтобы создать связь
+            var createdStep = await _trainingRepository.GetDetailByStepAsync(trainingId, currentStep + 1);
+
+            if (createdStep != null)
+            {
+                // Создаем пустую запись в InteractiveDetails, чтобы фронтенд увидел связь и показал контейнер
+                await _trainingRepository.AddInteractiveDetailsAsync(new InteractiveDetails
+                {
+                    ID_StepTraining = createdStep.ID,
+                    ID_Image = 0 // Используем 0, чтобы показать системе, что картинки пока нет, но связь существует
+                });
+            }
             return Ok();
+            //// 1. Получаем все существующие детали обучения
+            //var allDetails = (await _trainingRepository.GetStepTrainingByTrainingIdAsync(trainingId))
+            //                 .OrderBy(d => d.Step).ToList();
+            //// 2. Сдвигаем все шаги, которые имеют номер > currentStep (идем с конца, чтобы не было конфликтов уникальности)
+            //foreach (var detail in allDetails.Where(d => d.Step > currentStep).OrderByDescending(d => d.Step))
+            //{
+            //    detail.Step += 1;
+            //    await _trainingRepository.UpdateStepTrainingAsync(detail);
+            //}
+            //// 3. Создаем новый шаг сразу после текущего
+            //var newStep = new StepTraining
+            //{
+            //    ID_Training = trainingId,
+            //    Step = currentStep + 1,
+
+            //};
+            //await _trainingRepository.AddStepTrainingAsync(newStep);
+            //return Ok();
         }
 
     }

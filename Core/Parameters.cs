@@ -16,8 +16,8 @@
         public int ID_StepTraining { get; set; }
         public int Opacity { get; set; }
         public int Border { get; set; }
-        public string BorderColour { get; set; }
+        public string Border_Colour { get; set; }
         public string Options { get; set; }
-        public string TailPosition { get; set; }
+        public string Tail_Position { get; set; }
     }
 }

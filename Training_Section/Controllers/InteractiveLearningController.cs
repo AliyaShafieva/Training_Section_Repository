@@ -63,26 +63,26 @@ namespace TrainingSection.Web.Controllers
                 await _trainingRepository.AddStepTrainingAsync(stepDetail);
                 stepDetail = await _trainingRepository.GetDetailByStepAsync(training.ID, currentStep);
             }
-            // 1. ПОЛУЧАЕМ ВСЕ СВЯЗИ ДЛЯ ШАГА
+
             var allInteractiveDetails = await _trainingRepository.GetAllInteractiveDetailsByStepIdAsync(stepDetail.ID);
 
-            // 2. ЗАГРУЖАЕМ ВСЕ КАРТИНКИ ДЛЯ ЭТИХ СВЯЗЕЙ
+
             var imageList = new List<Image>();
             foreach (var d in allInteractiveDetails)
             {
                 var img = await _trainingRepository.GetImageByIdAsync(d.ID_Image);
                 if (img != null) imageList.Add(img);
             }
-            // 3. ПОЛУЧАЕМ ОСНОВНУЮ КАРТИНКУ (для текущего предпросмотра)
+
             var interactiveDetails = await _trainingRepository.GetInteractiveDetailsByStepAsync(stepDetail.ID);
             Image image = null;
             if (interactiveDetails != null && interactiveDetails.ID_Image > 0)
             {
                 image = await _trainingRepository.GetImageByIdAsync(interactiveDetails.ID_Image);
             }
-            // 4. ПОЛУЧАЕМ ПАРАМЕТРЫ
+            
             var parameters = await _trainingRepository.GetParametersByDetailId(stepDetail.ID);
-            // 5. СОБИРАЕМ VIEWMODEL
+
             var viewModel = new InteractiveDetailsViewModel
             {
                 Training = training,
@@ -92,7 +92,7 @@ namespace TrainingSection.Web.Controllers
                 InteractiveDetails = interactiveDetails ?? new InteractiveDetails(),
                 CurrentImage = image ?? new Image { NameImage = "/image/default-preview.png" },
                 Parameters = parameters,
-                AllAvailableImages = imageList // !!! ТЕПЕРЬ ВСЕ КАРТИНКИ ПОПАДАЮТ В ПРЕДСТАВЛЕНИЕ !!!
+                AllAvailableImages = imageList 
             };
             ViewData["CurrentTrainingName"] = training.TrainingName;
             return View(viewModel);

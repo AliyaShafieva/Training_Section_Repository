@@ -12,4 +12,3 @@ namespace Training_Section.Models
 
 
 
-
