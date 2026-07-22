@@ -1,18 +1,30 @@
-﻿<!DOCTYPE html>
+﻿﻿@{
+    var isInteractive = ViewData["CurrentController"]?.ToString() == "InteractiveLearning";
+    var isAdmin = ViewData["CurrentController"]?.ToString() == "Admin";
+    var isAdminMode = ViewData["IsAdminMode"] != null && (bool)ViewData["IsAdminMode"];
+    var currentTrainingName = ViewData["CurrentTrainingName"] ?? ""; // Получаем название текущего обучения
+    var isCurrentInteractive = isInteractive && ViewData["CurrentAction"]?.ToString() == "Index"; // Проверяет, находится ли пользователь на "Интерактивное обучение"
+    var isCurrentDetails = isInteractive && ViewData["CurrentAction"]?.ToString() == "StepTraining"; // Проверяет, находится ли пользователь на "StepTraining"
+}
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Training_Section</title>
+    <title>@ViewData["Title"] - Обучающий раздел</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Training_Section.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/_Layout.cshtml.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/TrainingSection.styles.css" asp-append-version="true" />
 </head>
 <body>
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Training_Section</a>
+                <a class="navbar-brand" asp-area="" asp-controller="InteractiveLearning" asp-action="Index" style="color: #42a9ff;">
+                    <strong>Обучающий раздел |  </strong>
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -20,30 +32,256 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link @(isCurrentInteractive ? "text-primary" : "text-dark")" asp-area="" asp-controller="InteractiveLearning" asp-action="Index">Интерактивное обучение</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <span class="nav-link text-dark" style="pointer-events: none;"> / </span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(isCurrentDetails ? "text-primary" : "text-dark")" asp-area="" asp-controller="InteractiveLearning" asp-action="StepTraining">@currentTrainingName</a>
                         </li>
                     </ul>
+                    <!-- Переключатель режима -->
+                    <div class="mode-toggle">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="modeToggle" />
+                            <span class="switch"></span>
+                        </label>
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
+
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2025 - Training_Section - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
+    <!-- Создаем контейнер для размытия -->
+    <div class="blur-background" id="blurContainer"></div>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+               // Переключение между режимами
+        document.getElementById('modeToggle').addEventListener('change', () => {
+            const isAdminMode = document.getElementById('modeToggle').checked;
+            localStorage.setItem('mode', isAdminMode ? 'admin' : 'user');
+
+            if (isAdminMode) {
+                // Если переключение на администратора, показываем боковое меню и все элементы
+                document.body.classList.remove('user-mode'); 
+                document.body.classList.add('admin-mode');
+                document.getElementById('sidebarMenu').style.display = 'block'; 
+                // document.querySelector('.image-upload-container').style.display = 'block'; 
+                const buttons = document.querySelectorAll('.interactive-detail-card .site-button');
+                buttons.forEach(button => {
+                    button.style.display = 'block'; 
+                    button.disabled = false;  
+                });
+                updateElementPositions(); // сбросит стили в исходные
+            } else {
+                // Если переключение на пользователя, скрываем боковое меню, но оставляем кнопки активными
+                document.body.classList.add('user-mode'); 
+                document.body.classList.remove('admin-mode');
+                document.getElementById('sidebarMenu').style.display = 'none';
+                // document.querySelector('.image-upload-container').style.display = 'none'; 
+                const buttons = document.querySelectorAll('.interactive-detail-card .site-button');
+                buttons.forEach(button => {
+                    button.disabled = false; 
+                });
+                updateElementPositions(); // обновит стили
+            }
+            updateBackBtnVisibility();
+        });
+        document.addEventListener('DOMContentLoaded', () => {
+            const mode = localStorage.getItem('mode') || 'user'; // По умолчанию user
+            const toggle = document.getElementById('modeToggle');
+
+            if (mode === 'admin') {
+                document.body.classList.add('admin-mode');
+                document.body.classList.remove('user-mode');
+                toggle.checked = true;
+            } else {
+                document.body.classList.add('user-mode');
+                document.body.classList.remove('admin-mode');
+                toggle.checked = false;
+            }
+            updateBackBtnVisibility();
+            updateElementPositions();
+        });
+        
+                // Функция управления видимостью кнопки "Вернуться"
+        function updateBackBtnVisibility() {
+            const backBtn = document.getElementById('userModeBackBtn');
+            if (backBtn) {
+                // Устанавливаем всегда 'block', чтобы кнопка была видна и администратору, и пользователю
+                backBtn.style.display = 'block';
+            }
+        }
+        //         // Функция для обновления позиций и размеров всех элементов
+        // function updateElementPositions() {
+        //     const img = document.getElementById('currentImage');
+        //     const isUserMode = document.body.classList.contains('user-mode');
+
+        //     if (!img || img.naturalWidth === 0) return;
+
+
+        //     const baseWidth = img.naturalWidth;
+        //     const baseHeight = img.naturalHeight;
+        //     const currentImgWidth = img.offsetWidth;
+        //     const currentImgHeight = img.offsetHeight;
+
+        //     const scaleX = isUserMode ? (currentImgWidth / baseWidth) : 1;
+        //     const scaleY = isUserMode ? (currentImgHeight / baseHeight) : 1;
+        //     // Список всех интерактивных элементов
+        //     const elements = document.querySelectorAll('.site-button, .site-text-field, .dropdown-wrapper, .site-tip');
+        //     elements.forEach(el => {
+
+        //         const coords = el.getAttribute('data-coordinates').split(',');
+        //         const origLeft = parseFloat(coords[0]) || 0;
+        //         const origTop = parseFloat(coords[1]) || 0;
+        //         const origW = parseFloat(el.getAttribute('data-width')) || 0;
+        //         const origH = parseFloat(el.getAttribute('data-height')) || 0;
+
+
+        //         if (!el.hasAttribute('data-orig-fs')) {
+        //             const fs = parseFloat(window.getComputedStyle(el).fontSize) || 16;
+        //             el.setAttribute('data-orig-fs', fs);
+        //         }
+        //         const origFS = parseFloat(el.getAttribute('data-orig-fs'));
+        //         // Масштабирование
+        //         if (isUserMode) {
+        //             el.style.left = (origLeft * scaleX) + 'px';
+        //             el.style.top = (origTop * scaleY) + 'px';
+        //             el.style.width = (origW * scaleX) + 'px';
+        //             el.style.height = (origH * scaleY) + 'px';
+
+        //             // Шрифт масштабируем по среднему значению между X и Y
+        //             const fontScale = Math.min(scaleX, scaleY);
+        //             el.style.fontSize = (origFS * fontScale) + 'px';
+        //         } else {
+
+        //             el.style.left = origLeft + 'px';
+        //             el.style.top = origTop + 'px';
+        //             el.style.width = origW + 'px';
+        //             el.style.height = origH + 'px';
+        //             el.style.fontSize = origFS + 'px';
+        //         }
+        //         // Для хвота подсказки
+        //         if (el.classList.contains('site-tip')) {
+        //             const tail = el.querySelector('.tip-tail');
+        //             if (tail) {
+        //                 tail.style.setProperty('--tail-w', (10 * scaleX) + 'px');
+        //                 tail.style.setProperty('--tail-h', (35 * scaleY) + 'px');
+        //             }
+        //         }
+        //     });
+        //     // Обновляются вырезы, если затемнение включено
+        //     if (document.querySelector('.darken-overlay')?.style.display === 'block') {
+        //         updateCutouts();
+        //     }
+        // }
+        // // При смене размера окна пересчитываются позиции
+        // window.addEventListener('resize', updateElementPositions);
+        // document.addEventListener('DOMContentLoaded', () => {
+        //     const img = document.getElementById('currentImage');
+        //     if (img) {
+        //         img.onload = updateElementPositions; // Обновление, когда картинка прогрузится
+        //         updateElementPositions();
+        //     }
+        // });
+
+        function updateElementPositions() {
+            const img = document.getElementById('currentImage');
+            const isUserMode = document.body.classList.contains('user-mode');
+            // Берется ширина картинки как эталон 950px в админке
+            const baseWidth = 950;
+            const currentImgWidth = img.offsetWidth;
+
+            // Вычисляется масштаб относительно ширины картинки
+            const scale = isUserMode ? (currentImgWidth / baseWidth) : 1;
+
+            
+            if (currentImgWidth === 0) return;
+            const elements = document.querySelectorAll('.site-button, .site-text-field, .dropdown-wrapper, .site-tip');
+
+            elements.forEach(el => {
+                const coords = el.getAttribute('data-coordinates').split(',');
+                const origY = parseFloat(coords[0]); //  Left
+                const origX = parseFloat(coords[1]); //  Top
+                const origW = parseFloat(el.getAttribute('data-width'));
+                const origH = parseFloat(el.getAttribute('data-height'));
+                
+                if (!el.hasAttribute('data-orig-fs')) {
+                    const currentComputedFS = parseFloat(window.getComputedStyle(el).fontSize);
+                    el.setAttribute('data-orig-fs', currentComputedFS);
+                }
+                const origFS = parseFloat(el.getAttribute('data-orig-fs'));
+
+                if (isUserMode) {
+                    el.style.left = (origY * scale) + 'px';
+                    el.style.top = (origX * scale) + 'px';
+                    el.style.width = (origW * scale) + 'px';
+                    el.style.height = (origH * scale) + 'px';
+                    el.style.fontSize = (origFS * scale) + 'px';
+                } else {
+                    // Сброс
+                    el.style.left = origY + 'px';
+                    el.style.top = origX + 'px';
+                    el.style.width = origW + 'px';
+                    el.style.height = origH + 'px';
+                    el.style.fontSize = origFS + 'px';
+                }
+
+                if (el.classList.contains('site-tip')) {
+                    const tail = el.querySelector('.tip-tail');
+                    if (isUserMode) {
+                        tail.style.setProperty('--tail-w', (10 * scale) + 'px');
+                        tail.style.setProperty('--tail-h', (35 * scale) + 'px');
+                    } else {
+                        // Сброс
+                        tail.style.setProperty('--tail-w', '10px');
+                        tail.style.setProperty('--tail-h', '35px');
+                    }
+                }
+            });
+            if (document.querySelector('.darken-overlay').style.display === 'block') {
+                updateCutouts();
+            }
+        }
+
+        window.addEventListener('resize', updateElementPositions);
+
+        // JavaScript для модальных окон
+        $('#createModal').on('show.bs.modal', function () {
+            $('#blurContainer').show();
+        });
+
+        $('#createModal').on('hidden.bs.modal', function () {
+            $('#blurContainer').hide();
+        });
+
+        $('#editModal').on('show.bs.modal', function () {
+            $('#blurContainer').show();
+        });
+
+        $('#editModal').on('hidden.bs.modal', function () {
+            $('#blurContainer').hide();
+        });
+
+        $('#deleteModal').on('show.bs.modal', function () {
+            $('#blurContainer').show();
+        });
+
+        $('#deleteModal').on('hidden.bs.modal', function () {
+            $('#blurContainer').hide();
+        });
+    </script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
